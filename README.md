@@ -32,13 +32,17 @@ npm start
 
 ## Environment Configuration (Optional Live AI)
 
-Copy `.env.example` to `.env.local` and set server-only variables:
+Copy `.env.example` to `.env.local` (locally) or configure Environment Variables in Vercel (never prefix secrets with `NEXT_PUBLIC_`):
 
-- `OPENAI_API_KEY`: server-side API key (never prefix with `NEXT_PUBLIC_`).
-- `OPENAI_MODEL`: compatible structured-output model (defaults to `gpt-4.1-mini`).
-- `LIVE_AI_ENABLED=true`: enables live calls on `POST /api/investigate`.
+- `LIVE_AI_ENABLED=true`: required to enable live calls on `POST /api/investigate`.
+- **Google Gemini (recommended if using Gemini keys):**
+  - `GEMINI_API_KEY`: server-side Gemini API key.
+  - `GEMINI_MODEL`: defaults to `gemini-2.5-flash` (or `gemini-2.5-pro`).
+- **OpenAI (alternative):**
+  - `OPENAI_API_KEY`: server-side OpenAI API key.
+  - `OPENAI_MODEL`: defaults to `gpt-4.1-mini`.
 
-If disabled or unavailable, `POST /api/investigate` returns HTTP `503` so reviewers can fall back cleanly to deterministic demo or manual workflows. Live integration is implemented and unit-tested with mocks, and has not been verified against real OpenAI credentials in this local session.
+If `LIVE_AI_ENABLED !== "true"`, no provider key is set, or the upstream call fails, `POST /api/investigate` returns HTTP `503` so reviewers can fall back cleanly to deterministic demo or manual workflows. Live integration is implemented and unit-tested with mocks, and has not been verified against real live credentials in this local session.
 
 ## Verification
 

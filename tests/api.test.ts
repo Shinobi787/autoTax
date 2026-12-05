@@ -1,6 +1,11 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { POST } from "../src/app/api/investigate/route";
-import { OpenAIProvider, investigateLive } from "../src/lib/ai";
+import {
+  GeminiProvider,
+  OpenAIProvider,
+  investigateLive,
+  selectLiveProvider,
+} from "../src/lib/ai";
 import { invoices } from "../src/lib/fixtures";
 import { demoInvestigate } from "../src/lib/rules";
 const request = (body: unknown) =>
@@ -96,5 +101,49 @@ describe("restricted investigation endpoint", () => {
     for (let n = 0; n < 6; n++)
       last = await POST(request({ invoiceId: invoices[0].id, mode: "live" }));
     expect(last!.status).toBe(429);
+  });
+  it("supports GeminiProvider structured JSON output and x-goog-api-key header", async () => {
+    vi.stubEnv("LIVE_AI_ENABLED", "true");
+    vi.stubEnv("GEMINI_API_KEY", "unit-test-gemini-placeholder");
+    vi.stubEnv("GEMINI_MODEL", "gemini-2.5-flash");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: JSON.stringify(demoInvestigate(invoices[0])) }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const req = new Request("http://localhost/api/investigate", {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": "gemini-test-client" },
+      body: JSON.stringify({ invoiceId: invoices[0].id, mode: "live" }),
+    });
+    const r = await POST(req);
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(body.mode).toBe("live");
+    expect(body.provider).toBe("Google Gemini");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain("gemini-2.5-flash:generateContent");
+    expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe(
+      "unit-test-gemini-placeholder",
+    );
+  });
+  it("selects provider based on configured keys and validates Gemini model names", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "unit-test-gemini-placeholder");
+    vi.stubEnv("GEMINI_MODEL", "bad model name!");
+    expect(selectLiveProvider()?.name).toBe("Google Gemini");
+    await expect(
+      new GeminiProvider().investigate(invoices[0]),
+    ).rejects.toThrow("Invalid Gemini model");
   });
 });
