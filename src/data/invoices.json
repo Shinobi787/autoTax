@@ -1,0 +1,2494 @@
+[
+  {
+    "id": "SYN-2026-2048",
+    "customer": "Fable Industrial Supplies (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 17700000,
+    "taxablePaise": 15000000,
+    "cgstPaise": 1350000,
+    "sgstPaise": 1350000,
+    "submitted": {
+      "gstin": "27SYNTH1000X1ZB",
+      "legalName": "Fable Industrial Supplies (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "17700000",
+      "documentReference": "SYN-2026-2048"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1000X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17700000",
+          "documentReference": "SYN-2026-2048"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-001",
+      "message": "Recipient GSTIN discrepancy. Simulated business validation; not a government response."
+    },
+    "category": "Recipient GSTIN discrepancy",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1000X1ZB",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17700000",
+          "documentReference": "SYN-2026-2048"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1000X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17700000",
+          "documentReference": "SYN-2026-2048"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-001\",\"message\":\"Recipient GSTIN discrepancy. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2049",
+    "customer": "Cloudleaf Components (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 17847500,
+    "taxablePaise": 15125000,
+    "cgstPaise": 1361250,
+    "sgstPaise": 1361250,
+    "submitted": {
+      "gstin": "27SYNTH1001X1ZA",
+      "legalName": "Cloudleaf Components (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "17847500",
+      "documentReference": "SYN-REGISTERED-001"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1001X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17847500",
+          "documentReference": "SYN-2026-2049"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-002",
+      "message": "Duplicate document reference. Simulated business validation; not a government response."
+    },
+    "category": "Duplicate document reference",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1001X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17847500",
+          "documentReference": "SYN-REGISTERED-001"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1001X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17847500",
+          "documentReference": "SYN-2026-2049"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-002\",\"message\":\"Duplicate document reference. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2050",
+    "customer": "Mossbridge Logistics (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 18005000,
+    "taxablePaise": 15250000,
+    "cgstPaise": 1372500,
+    "sgstPaise": 1372500,
+    "submitted": {
+      "gstin": "27SYNTH1002X1ZA",
+      "legalName": "Mossbridge Logistics (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "18005000",
+      "documentReference": "SYN-2026-2050"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1002X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17995000",
+          "documentReference": "SYN-2026-2050"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-003",
+      "message": "Invoice amount inconsistency. Simulated business validation; not a government response."
+    },
+    "category": "Invoice amount inconsistency",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1002X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18005000",
+          "documentReference": "SYN-2026-2050"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1002X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "17995000",
+          "documentReference": "SYN-2026-2050"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-003\",\"message\":\"Invoice amount inconsistency. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2051",
+    "customer": "Paperkite Electricals (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 18142500,
+    "taxablePaise": 15375000,
+    "cgstPaise": 1383750,
+    "sgstPaise": 1383750,
+    "submitted": {
+      "gstin": "27SYNTH1003X1ZA",
+      "legalName": "",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "18142500",
+      "documentReference": "SYN-2026-2051"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1003X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18142500",
+          "documentReference": "SYN-2026-2051"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-004",
+      "message": "Missing required information. Simulated business validation; not a government response."
+    },
+    "category": "Missing required information",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1003X1ZA",
+          "legalName": "",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18142500",
+          "documentReference": "SYN-2026-2051"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1003X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18142500",
+          "documentReference": "SYN-2026-2051"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-004\",\"message\":\"Missing required information. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2052",
+    "customer": "Copperfern Exports (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 18290000,
+    "taxablePaise": 15500000,
+    "cgstPaise": 1395000,
+    "sgstPaise": 1395000,
+    "submitted": {
+      "gstin": "27SYNTH1004X1ZA",
+      "legalName": "Copperfern Exports (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "UNKNOWN",
+      "totalPaise": "18290000",
+      "documentReference": "SYN-2026-2052"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1004X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18290000",
+          "documentReference": "SYN-2026-2052"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-005",
+      "message": "Uncertain classification. Simulated business validation; not a government response."
+    },
+    "category": "Uncertain classification",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1004X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "UNKNOWN",
+          "totalPaise": "18290000",
+          "documentReference": "SYN-2026-2052"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1004X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18290000",
+          "documentReference": "SYN-2026-2052"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-005\",\"message\":\"Uncertain classification. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2053",
+    "customer": "Lanternwheel Manufacturing (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 18437500,
+    "taxablePaise": 15625000,
+    "cgstPaise": 1406250,
+    "sgstPaise": 1406250,
+    "submitted": {
+      "gstin": "27SYNTH1005X1ZC",
+      "legalName": "Lanternwheel Manufacturing (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "18437500",
+      "documentReference": "SYN-2026-2053"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1005X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18437500",
+          "documentReference": "SYN-2026-2053"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1005X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18437500",
+          "documentReference": "SYN-2026-2053"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-006",
+      "message": "Conflicting customer records. Simulated business validation; not a government response."
+    },
+    "category": "Conflicting customer records",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1005X1ZC",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18437500",
+          "documentReference": "SYN-2026-2053"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1005X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18437500",
+          "documentReference": "SYN-2026-2053"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1005X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18437500",
+          "documentReference": "SYN-2026-2053"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-006\",\"message\":\"Conflicting customer records. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2054",
+    "customer": "Pebblebay Trading (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 18585000,
+    "taxablePaise": 15750000,
+    "cgstPaise": 1417500,
+    "sgstPaise": 1417500,
+    "submitted": {
+      "gstin": "",
+      "legalName": "Pebblebay Trading (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "18585000",
+      "documentReference": "SYN-2026-2054"
+    },
+    "masters": [],
+    "validationResponse": {
+      "code": "SIM-007",
+      "message": "Insufficient evidence. Simulated business validation; not a government response."
+    },
+    "category": "Insufficient evidence",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "",
+          "legalName": "Pebblebay Trading (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18585000",
+          "documentReference": "SYN-2026-2054"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-007\",\"message\":\"Insufficient evidence. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2055",
+    "customer": "Willowbyte Services (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 18732500,
+    "taxablePaise": 15875000,
+    "cgstPaise": 1428750,
+    "sgstPaise": 1428750,
+    "submitted": {
+      "gstin": "27SYNTH1007X1ZA",
+      "legalName": "Willowbyte Services (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "18732500",
+      "documentReference": "SYN-2026-2055"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1007X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18732500",
+          "documentReference": "SYN-2026-2055"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-008",
+      "message": "Unclassified validation failure. Simulated business validation; not a government response."
+    },
+    "category": "Unclassified validation failure",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1007X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18732500",
+          "documentReference": "SYN-2026-2055"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1007X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18732500",
+          "documentReference": "SYN-2026-2055"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-008\",\"message\":\"Unclassified validation failure. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2056",
+    "customer": "Fable Industrial Supplies (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 18880000,
+    "taxablePaise": 16000000,
+    "cgstPaise": 1440000,
+    "sgstPaise": 1440000,
+    "submitted": {
+      "gstin": "27SYNTH1008X1ZB",
+      "legalName": "Fable Industrial Supplies (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "18880000",
+      "documentReference": "SYN-2026-2056"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1008X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18880000",
+          "documentReference": "SYN-2026-2056"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-001",
+      "message": "Recipient GSTIN discrepancy. Simulated business validation; not a government response."
+    },
+    "category": "Recipient GSTIN discrepancy",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1008X1ZB",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18880000",
+          "documentReference": "SYN-2026-2056"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1008X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "18880000",
+          "documentReference": "SYN-2026-2056"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-001\",\"message\":\"Recipient GSTIN discrepancy. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2057",
+    "customer": "Cloudleaf Components (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 19027500,
+    "taxablePaise": 16125000,
+    "cgstPaise": 1451250,
+    "sgstPaise": 1451250,
+    "submitted": {
+      "gstin": "27SYNTH1009X1ZA",
+      "legalName": "Cloudleaf Components (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "19027500",
+      "documentReference": "SYN-REGISTERED-001"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1009X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19027500",
+          "documentReference": "SYN-2026-2057"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-002",
+      "message": "Duplicate document reference. Simulated business validation; not a government response."
+    },
+    "category": "Duplicate document reference",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1009X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19027500",
+          "documentReference": "SYN-REGISTERED-001"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1009X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19027500",
+          "documentReference": "SYN-2026-2057"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-002\",\"message\":\"Duplicate document reference. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2058",
+    "customer": "Mossbridge Logistics (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 19185000,
+    "taxablePaise": 16250000,
+    "cgstPaise": 1462500,
+    "sgstPaise": 1462500,
+    "submitted": {
+      "gstin": "27SYNTH1010X1ZA",
+      "legalName": "Mossbridge Logistics (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "19185000",
+      "documentReference": "SYN-2026-2058"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1010X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19175000",
+          "documentReference": "SYN-2026-2058"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-003",
+      "message": "Invoice amount inconsistency. Simulated business validation; not a government response."
+    },
+    "category": "Invoice amount inconsistency",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1010X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19185000",
+          "documentReference": "SYN-2026-2058"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1010X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19175000",
+          "documentReference": "SYN-2026-2058"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-003\",\"message\":\"Invoice amount inconsistency. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2059",
+    "customer": "Paperkite Electricals (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 19322500,
+    "taxablePaise": 16375000,
+    "cgstPaise": 1473750,
+    "sgstPaise": 1473750,
+    "submitted": {
+      "gstin": "27SYNTH1011X1ZA",
+      "legalName": "",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "19322500",
+      "documentReference": "SYN-2026-2059"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1011X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19322500",
+          "documentReference": "SYN-2026-2059"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-004",
+      "message": "Missing required information. Simulated business validation; not a government response."
+    },
+    "category": "Missing required information",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1011X1ZA",
+          "legalName": "",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19322500",
+          "documentReference": "SYN-2026-2059"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1011X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19322500",
+          "documentReference": "SYN-2026-2059"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-004\",\"message\":\"Missing required information. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2060",
+    "customer": "Copperfern Exports (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 19470000,
+    "taxablePaise": 16500000,
+    "cgstPaise": 1485000,
+    "sgstPaise": 1485000,
+    "submitted": {
+      "gstin": "27SYNTH1012X1ZA",
+      "legalName": "Copperfern Exports (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "UNKNOWN",
+      "totalPaise": "19470000",
+      "documentReference": "SYN-2026-2060"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1012X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19470000",
+          "documentReference": "SYN-2026-2060"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-005",
+      "message": "Uncertain classification. Simulated business validation; not a government response."
+    },
+    "category": "Uncertain classification",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1012X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "UNKNOWN",
+          "totalPaise": "19470000",
+          "documentReference": "SYN-2026-2060"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1012X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19470000",
+          "documentReference": "SYN-2026-2060"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-005\",\"message\":\"Uncertain classification. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2061",
+    "customer": "Lanternwheel Manufacturing (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 19617500,
+    "taxablePaise": 16625000,
+    "cgstPaise": 1496250,
+    "sgstPaise": 1496250,
+    "submitted": {
+      "gstin": "27SYNTH1013X1ZC",
+      "legalName": "Lanternwheel Manufacturing (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "19617500",
+      "documentReference": "SYN-2026-2061"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1013X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19617500",
+          "documentReference": "SYN-2026-2061"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1013X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19617500",
+          "documentReference": "SYN-2026-2061"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-006",
+      "message": "Conflicting customer records. Simulated business validation; not a government response."
+    },
+    "category": "Conflicting customer records",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1013X1ZC",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19617500",
+          "documentReference": "SYN-2026-2061"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1013X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19617500",
+          "documentReference": "SYN-2026-2061"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1013X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19617500",
+          "documentReference": "SYN-2026-2061"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-006\",\"message\":\"Conflicting customer records. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2062",
+    "customer": "Pebblebay Trading (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 19765000,
+    "taxablePaise": 16750000,
+    "cgstPaise": 1507500,
+    "sgstPaise": 1507500,
+    "submitted": {
+      "gstin": "",
+      "legalName": "Pebblebay Trading (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "19765000",
+      "documentReference": "SYN-2026-2062"
+    },
+    "masters": [],
+    "validationResponse": {
+      "code": "SIM-007",
+      "message": "Insufficient evidence. Simulated business validation; not a government response."
+    },
+    "category": "Insufficient evidence",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "",
+          "legalName": "Pebblebay Trading (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19765000",
+          "documentReference": "SYN-2026-2062"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-007\",\"message\":\"Insufficient evidence. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2063",
+    "customer": "Willowbyte Services (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 19912500,
+    "taxablePaise": 16875000,
+    "cgstPaise": 1518750,
+    "sgstPaise": 1518750,
+    "submitted": {
+      "gstin": "27SYNTH1015X1ZA",
+      "legalName": "Willowbyte Services (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "19912500",
+      "documentReference": "SYN-2026-2063"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1015X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19912500",
+          "documentReference": "SYN-2026-2063"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-008",
+      "message": "Unclassified validation failure. Simulated business validation; not a government response."
+    },
+    "category": "Unclassified validation failure",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1015X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19912500",
+          "documentReference": "SYN-2026-2063"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1015X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "19912500",
+          "documentReference": "SYN-2026-2063"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-008\",\"message\":\"Unclassified validation failure. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2064",
+    "customer": "Fable Industrial Supplies (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 20060000,
+    "taxablePaise": 17000000,
+    "cgstPaise": 1530000,
+    "sgstPaise": 1530000,
+    "submitted": {
+      "gstin": "27SYNTH1016X1ZB",
+      "legalName": "Fable Industrial Supplies (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "20060000",
+      "documentReference": "SYN-2026-2064"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1016X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20060000",
+          "documentReference": "SYN-2026-2064"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-001",
+      "message": "Recipient GSTIN discrepancy. Simulated business validation; not a government response."
+    },
+    "category": "Recipient GSTIN discrepancy",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1016X1ZB",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20060000",
+          "documentReference": "SYN-2026-2064"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1016X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20060000",
+          "documentReference": "SYN-2026-2064"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-001\",\"message\":\"Recipient GSTIN discrepancy. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2065",
+    "customer": "Cloudleaf Components (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 20207500,
+    "taxablePaise": 17125000,
+    "cgstPaise": 1541250,
+    "sgstPaise": 1541250,
+    "submitted": {
+      "gstin": "27SYNTH1017X1ZA",
+      "legalName": "Cloudleaf Components (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "20207500",
+      "documentReference": "SYN-REGISTERED-001"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1017X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20207500",
+          "documentReference": "SYN-2026-2065"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-002",
+      "message": "Duplicate document reference. Simulated business validation; not a government response."
+    },
+    "category": "Duplicate document reference",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1017X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20207500",
+          "documentReference": "SYN-REGISTERED-001"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1017X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20207500",
+          "documentReference": "SYN-2026-2065"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-002\",\"message\":\"Duplicate document reference. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2066",
+    "customer": "Mossbridge Logistics (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 20365000,
+    "taxablePaise": 17250000,
+    "cgstPaise": 1552500,
+    "sgstPaise": 1552500,
+    "submitted": {
+      "gstin": "27SYNTH1018X1ZA",
+      "legalName": "Mossbridge Logistics (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "20365000",
+      "documentReference": "SYN-2026-2066"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1018X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20355000",
+          "documentReference": "SYN-2026-2066"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-003",
+      "message": "Invoice amount inconsistency. Simulated business validation; not a government response."
+    },
+    "category": "Invoice amount inconsistency",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1018X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20365000",
+          "documentReference": "SYN-2026-2066"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1018X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20355000",
+          "documentReference": "SYN-2026-2066"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-003\",\"message\":\"Invoice amount inconsistency. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2067",
+    "customer": "Paperkite Electricals (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 20502500,
+    "taxablePaise": 17375000,
+    "cgstPaise": 1563750,
+    "sgstPaise": 1563750,
+    "submitted": {
+      "gstin": "27SYNTH1019X1ZA",
+      "legalName": "",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "20502500",
+      "documentReference": "SYN-2026-2067"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1019X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20502500",
+          "documentReference": "SYN-2026-2067"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-004",
+      "message": "Missing required information. Simulated business validation; not a government response."
+    },
+    "category": "Missing required information",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1019X1ZA",
+          "legalName": "",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20502500",
+          "documentReference": "SYN-2026-2067"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1019X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20502500",
+          "documentReference": "SYN-2026-2067"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-004\",\"message\":\"Missing required information. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2068",
+    "customer": "Copperfern Exports (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 20650000,
+    "taxablePaise": 17500000,
+    "cgstPaise": 1575000,
+    "sgstPaise": 1575000,
+    "submitted": {
+      "gstin": "27SYNTH1020X1ZA",
+      "legalName": "Copperfern Exports (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "UNKNOWN",
+      "totalPaise": "20650000",
+      "documentReference": "SYN-2026-2068"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1020X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20650000",
+          "documentReference": "SYN-2026-2068"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-005",
+      "message": "Uncertain classification. Simulated business validation; not a government response."
+    },
+    "category": "Uncertain classification",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1020X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "UNKNOWN",
+          "totalPaise": "20650000",
+          "documentReference": "SYN-2026-2068"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1020X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20650000",
+          "documentReference": "SYN-2026-2068"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-005\",\"message\":\"Uncertain classification. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2069",
+    "customer": "Lanternwheel Manufacturing (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 20797500,
+    "taxablePaise": 17625000,
+    "cgstPaise": 1586250,
+    "sgstPaise": 1586250,
+    "submitted": {
+      "gstin": "27SYNTH1021X1ZC",
+      "legalName": "Lanternwheel Manufacturing (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "20797500",
+      "documentReference": "SYN-2026-2069"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1021X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20797500",
+          "documentReference": "SYN-2026-2069"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1021X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20797500",
+          "documentReference": "SYN-2026-2069"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-006",
+      "message": "Conflicting customer records. Simulated business validation; not a government response."
+    },
+    "category": "Conflicting customer records",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1021X1ZC",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20797500",
+          "documentReference": "SYN-2026-2069"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1021X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20797500",
+          "documentReference": "SYN-2026-2069"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1021X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20797500",
+          "documentReference": "SYN-2026-2069"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-006\",\"message\":\"Conflicting customer records. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2070",
+    "customer": "Pebblebay Trading (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 20945000,
+    "taxablePaise": 17750000,
+    "cgstPaise": 1597500,
+    "sgstPaise": 1597500,
+    "submitted": {
+      "gstin": "",
+      "legalName": "Pebblebay Trading (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "20945000",
+      "documentReference": "SYN-2026-2070"
+    },
+    "masters": [],
+    "validationResponse": {
+      "code": "SIM-007",
+      "message": "Insufficient evidence. Simulated business validation; not a government response."
+    },
+    "category": "Insufficient evidence",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "",
+          "legalName": "Pebblebay Trading (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "20945000",
+          "documentReference": "SYN-2026-2070"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-007\",\"message\":\"Insufficient evidence. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2071",
+    "customer": "Willowbyte Services (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 21092500,
+    "taxablePaise": 17875000,
+    "cgstPaise": 1608750,
+    "sgstPaise": 1608750,
+    "submitted": {
+      "gstin": "27SYNTH1023X1ZA",
+      "legalName": "Willowbyte Services (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "21092500",
+      "documentReference": "SYN-2026-2071"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1023X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21092500",
+          "documentReference": "SYN-2026-2071"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-008",
+      "message": "Unclassified validation failure. Simulated business validation; not a government response."
+    },
+    "category": "Unclassified validation failure",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1023X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21092500",
+          "documentReference": "SYN-2026-2071"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1023X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21092500",
+          "documentReference": "SYN-2026-2071"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-008\",\"message\":\"Unclassified validation failure. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2072",
+    "customer": "Fable Industrial Supplies (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 21240000,
+    "taxablePaise": 18000000,
+    "cgstPaise": 1620000,
+    "sgstPaise": 1620000,
+    "submitted": {
+      "gstin": "27SYNTH1024X1ZB",
+      "legalName": "Fable Industrial Supplies (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "21240000",
+      "documentReference": "SYN-2026-2072"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1024X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21240000",
+          "documentReference": "SYN-2026-2072"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-001",
+      "message": "Recipient GSTIN discrepancy. Simulated business validation; not a government response."
+    },
+    "category": "Recipient GSTIN discrepancy",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1024X1ZB",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21240000",
+          "documentReference": "SYN-2026-2072"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1024X1ZA",
+          "legalName": "Fable Industrial Supplies (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21240000",
+          "documentReference": "SYN-2026-2072"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-001\",\"message\":\"Recipient GSTIN discrepancy. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2073",
+    "customer": "Cloudleaf Components (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 21387500,
+    "taxablePaise": 18125000,
+    "cgstPaise": 1631250,
+    "sgstPaise": 1631250,
+    "submitted": {
+      "gstin": "27SYNTH1025X1ZA",
+      "legalName": "Cloudleaf Components (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "21387500",
+      "documentReference": "SYN-REGISTERED-001"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1025X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21387500",
+          "documentReference": "SYN-2026-2073"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-002",
+      "message": "Duplicate document reference. Simulated business validation; not a government response."
+    },
+    "category": "Duplicate document reference",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1025X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21387500",
+          "documentReference": "SYN-REGISTERED-001"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1025X1ZA",
+          "legalName": "Cloudleaf Components (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21387500",
+          "documentReference": "SYN-2026-2073"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-002\",\"message\":\"Duplicate document reference. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2074",
+    "customer": "Mossbridge Logistics (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 21545000,
+    "taxablePaise": 18250000,
+    "cgstPaise": 1642500,
+    "sgstPaise": 1642500,
+    "submitted": {
+      "gstin": "27SYNTH1026X1ZA",
+      "legalName": "Mossbridge Logistics (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "21545000",
+      "documentReference": "SYN-2026-2074"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1026X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21535000",
+          "documentReference": "SYN-2026-2074"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-003",
+      "message": "Invoice amount inconsistency. Simulated business validation; not a government response."
+    },
+    "category": "Invoice amount inconsistency",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1026X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21545000",
+          "documentReference": "SYN-2026-2074"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1026X1ZA",
+          "legalName": "Mossbridge Logistics (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21535000",
+          "documentReference": "SYN-2026-2074"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-003\",\"message\":\"Invoice amount inconsistency. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2075",
+    "customer": "Paperkite Electricals (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 21682500,
+    "taxablePaise": 18375000,
+    "cgstPaise": 1653750,
+    "sgstPaise": 1653750,
+    "submitted": {
+      "gstin": "27SYNTH1027X1ZA",
+      "legalName": "",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "21682500",
+      "documentReference": "SYN-2026-2075"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1027X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21682500",
+          "documentReference": "SYN-2026-2075"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-004",
+      "message": "Missing required information. Simulated business validation; not a government response."
+    },
+    "category": "Missing required information",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1027X1ZA",
+          "legalName": "",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21682500",
+          "documentReference": "SYN-2026-2075"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1027X1ZA",
+          "legalName": "Paperkite Electricals (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21682500",
+          "documentReference": "SYN-2026-2075"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-004\",\"message\":\"Missing required information. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2076",
+    "customer": "Copperfern Exports (Fictional)",
+    "date": "2026-12-01",
+    "amountPaise": 21830000,
+    "taxablePaise": 18500000,
+    "cgstPaise": 1665000,
+    "sgstPaise": 1665000,
+    "submitted": {
+      "gstin": "27SYNTH1028X1ZA",
+      "legalName": "Copperfern Exports (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "UNKNOWN",
+      "totalPaise": "21830000",
+      "documentReference": "SYN-2026-2076"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1028X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21830000",
+          "documentReference": "SYN-2026-2076"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-005",
+      "message": "Uncertain classification. Simulated business validation; not a government response."
+    },
+    "category": "Uncertain classification",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1028X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "UNKNOWN",
+          "totalPaise": "21830000",
+          "documentReference": "SYN-2026-2076"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1028X1ZA",
+          "legalName": "Copperfern Exports (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21830000",
+          "documentReference": "SYN-2026-2076"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-005\",\"message\":\"Uncertain classification. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2077",
+    "customer": "Lanternwheel Manufacturing (Fictional)",
+    "date": "2026-12-02",
+    "amountPaise": 21977500,
+    "taxablePaise": 18625000,
+    "cgstPaise": 1676250,
+    "sgstPaise": 1676250,
+    "submitted": {
+      "gstin": "27SYNTH1029X1ZC",
+      "legalName": "Lanternwheel Manufacturing (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "21977500",
+      "documentReference": "SYN-2026-2077"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1029X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21977500",
+          "documentReference": "SYN-2026-2077"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1029X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21977500",
+          "documentReference": "SYN-2026-2077"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-006",
+      "message": "Conflicting customer records. Simulated business validation; not a government response."
+    },
+    "category": "Conflicting customer records",
+    "owner": "Operations analyst",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1029X1ZC",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21977500",
+          "documentReference": "SYN-2026-2077"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1029X1ZA",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21977500",
+          "documentReference": "SYN-2026-2077"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E04",
+        "title": "Conflicting branch master",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1029X1ZD",
+          "legalName": "Lanternwheel Manufacturing (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "21977500",
+          "documentReference": "SYN-2026-2077"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-006\",\"message\":\"Conflicting customer records. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2078",
+    "customer": "Pebblebay Trading (Fictional)",
+    "date": "2026-12-03",
+    "amountPaise": 22125000,
+    "taxablePaise": 18750000,
+    "cgstPaise": 1687500,
+    "sgstPaise": 1687500,
+    "submitted": {
+      "gstin": "",
+      "legalName": "Pebblebay Trading (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "22125000",
+      "documentReference": "SYN-2026-2078"
+    },
+    "masters": [],
+    "validationResponse": {
+      "code": "SIM-007",
+      "message": "Insufficient evidence. Simulated business validation; not a government response."
+    },
+    "category": "Insufficient evidence",
+    "owner": "Demo reviewer",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "",
+          "legalName": "Pebblebay Trading (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "22125000",
+          "documentReference": "SYN-2026-2078"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-007\",\"message\":\"Insufficient evidence. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  },
+  {
+    "id": "SYN-2026-2079",
+    "customer": "Willowbyte Services (Fictional)",
+    "date": "2026-12-04",
+    "amountPaise": 22272500,
+    "taxablePaise": 18875000,
+    "cgstPaise": 1698750,
+    "sgstPaise": 1698750,
+    "submitted": {
+      "gstin": "27SYNTH1031X1ZA",
+      "legalName": "Willowbyte Services (Fictional)",
+      "placeOfSupply": "27",
+      "classification": "8481",
+      "totalPaise": "22272500",
+      "documentReference": "SYN-2026-2079"
+    },
+    "masters": [
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1031X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "22272500",
+          "documentReference": "SYN-2026-2079"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      }
+    ],
+    "validationResponse": {
+      "code": "SIM-008",
+      "message": "Unclassified validation failure. Simulated business validation; not a government response."
+    },
+    "category": "Unclassified validation failure",
+    "owner": "Tax specialist",
+    "status": "Open",
+    "evidence": [
+      {
+        "id": "E01",
+        "title": "Original submitted invoice",
+        "source": "Synthetic ERP fixture",
+        "values": {
+          "gstin": "27SYNTH1031X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "22272500",
+          "documentReference": "SYN-2026-2079"
+        },
+        "note": "Read-only original invoice. All identifiers and businesses are fictional."
+      },
+      {
+        "id": "E02",
+        "title": "Customer master record",
+        "source": "Synthetic customer directory",
+        "values": {
+          "gstin": "27SYNTH1031X1ZA",
+          "legalName": "Willowbyte Services (Fictional)",
+          "placeOfSupply": "27",
+          "classification": "8481",
+          "totalPaise": "22272500",
+          "documentReference": "SYN-2026-2079"
+        },
+        "note": "Fictional source record for this exercise. Not a taxpayer registry."
+      },
+      {
+        "id": "E03",
+        "title": "Original validation response",
+        "source": "TaxResolve simulator",
+        "values": {},
+        "note": "{\"code\":\"SIM-008\",\"message\":\"Unclassified validation failure. Simulated business validation; not a government response.\"}"
+      }
+    ],
+    "auditHistory": []
+  }
+]

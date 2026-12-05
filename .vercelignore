@@ -1,0 +1,17 @@
+stitch_taxresolve_ai_workspace
+design-reference
+private
+attachments
+.env*
+docs
+tests
+e2e
+test-results
+playwright-report
+.git
+.agents
+.codex
+.aws
+*.pdf
+*.docx
+*.log
