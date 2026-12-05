@@ -188,14 +188,25 @@ test("demo reset removes local activity", async ({ page }) => {
   );
   expect(s.cases).toEqual({});
 });
-test("counterbalanced user tasks record correctness and export feedback", async ({
+test("counterbalanced research session isolates guided demo, records feedback, and supports reporting/import", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "User testing", exact: true }).click();
+  await page
+    .getByLabel("Anonymous participant identifier")
+    .fill("P-101");
+  await page.getByLabel("I confirm this session uses synthetic data").check();
+  await page.getByRole("button", { name: "Start research session" }).click();
+  await expect(page.getByText("Active session: P-101")).toBeVisible();
+
   const variants: string[] = [];
   for (let n = 0; n < 2; n++) {
     await page.getByRole("button", { name: "Start next task" }).click();
+    // Guided demo must be hidden during active research task
+    await expect(
+      page.getByRole("region", { name: "Guided workflow" }),
+    ).toHaveCount(0);
     const active = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("taxresolve.session.v1")!).trials.at(-1),
     );
@@ -235,16 +246,29 @@ test("counterbalanced user tasks record correctness and export feedback", async 
       .click();
   }
   expect(variants[0]).not.toBe(variants[1]);
-  await page.getByLabel("Was the issue understandable?").selectOption("Yes");
+
   await page
-    .getByLabel("What was difficult?")
-    .fill("No difficulty in this automated walkthrough.");
+    .getByLabel("How easy was it to identify the problem?")
+    .selectOption("5");
+  await page
+    .getByLabel("How clear was the available evidence?")
+    .selectOption("4");
+  await page
+    .getByLabel("How comfortable were you making the correction?")
+    .selectOption("5");
+  await page
+    .getByLabel("What was the most difficult part?")
+    .fill("Comparing customer master evidence took careful checking.");
   await page.getByRole("button", { name: "Save feedback" }).click();
   await expect(page.getByText("Feedback saved locally.")).toBeVisible();
+
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export anonymous summary" }).click();
+  await page.getByRole("button", { name: "Export anonymous JSON" }).click();
   const download = await downloadPromise;
-  const content = JSON.parse(fs.readFileSync((await download.path())!, "utf8"));
+  const jsonPath = (await download.path())!;
+  const content = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+  expect(content.schemaVersion).toBe(1);
+  expect(content.session.participantId).toBe("P-101");
   expect(content.trials).toHaveLength(2);
   expect(
     content.trials.every(
@@ -252,11 +276,44 @@ test("counterbalanced user tasks record correctness and export feedback", async 
         t.correct && t.actions > 0 && t.completedAt,
     ),
   ).toBe(true);
-  expect(content.trials[1].feedback["Was the issue understandable?"]).toBe(
-    "Yes",
-  );
+  expect(content.trials[1].feedback.easeIdentify).toBe(5);
+
+  const csvPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  const csvDownload = await csvPromise;
+  const csvText = fs.readFileSync((await csvDownload.path())!, "utf8");
+  expect(csvText).toContain("P-101");
+
+  // Verify research reporting and duplicate import protection
+  await page.getByRole("tab", { name: "Research reporting" }).click();
+  await expect(
+    page.getByText("Evidence clarity and source matching"),
+  ).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles(jsonPath);
+  await expect(page.getByText("Skipped 1 duplicate file(s).")).toBeVisible();
 });
-test("inbox search filters and CSV export work", async ({ page }) => {
+
+test("abandoned research task is recorded and not silently excluded", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "User testing", exact: true }).click();
+  await page.getByLabel("I confirm this session uses synthetic data").check();
+  await page.getByRole("button", { name: "Start research session" }).click();
+  await page.getByRole("button", { name: "Start next task" }).click();
+  await page.getByRole("button", { name: "Return to research session" }).click();
+  await page
+    .getByLabel("Reason for ending task early")
+    .fill("Needed specialist clarification");
+  await page.getByRole("button", { name: "End incomplete task" }).click();
+  await expect(page.getByText("Abandoned", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Research reporting" }).click();
+  await expect(page.getByText("0 completed · 1 incomplete")).toBeVisible();
+});
+
+test("inbox filters, views, batch demo investigation, and reset work without bulk approval", async ({
+  page,
+}) => {
   await page.goto("/#inbox/SYN-2026-2048");
   await page.getByLabel("Search invoices").fill("SYN-2026-2050");
   await expect(
@@ -274,7 +331,46 @@ test("inbox search filters and CSV export work", async ({ page }) => {
   const download = await downloaded;
   const csv = fs.readFileSync((await download.path())!, "utf8");
   expect(csv).toContain("SYN-2026-2050");
-  expect(csv).not.toContain("SYN-2026-2048");
+  expect(csv).not.toContain("SYN-2048");
+
+  await page.getByRole("button", { name: /Reset filters/ }).click();
+  await page.getByLabel("Select SYN-2026-2048").check();
+  await expect(
+    page.getByRole("button", { name: /Approve selected/i }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Investigate selected (demo)" })
+    .click();
+  await expect(
+    page.getByRole("cell", { name: "Ready for review" }).first(),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: /Missing evidence/ }).click();
+  await expect(
+    page.getByRole("cell", { name: "Missing master" }).first(),
+  ).toBeVisible();
+});
+
+test("guided demo is dismissible and replayable and evidence request updates audit", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start guided demo" }).click();
+  await expect(
+    page.getByRole("region", { name: "Guided workflow" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Exit guided demo" }).click();
+  await page.getByRole("button", { name: "Overview", exact: false }).click();
+  await expect(
+    page.getByRole("button", { name: "Replay guided demo" }),
+  ).toBeVisible();
+
+  await open(page, "SYN-2026-2054");
+  await page
+    .getByRole("button", { name: "Request additional evidence" })
+    .click();
+  await expect(
+    page.getByText("Awaiting evidence", { exact: true }).first(),
+  ).toBeVisible();
 });
 for (const viewport of [
   { width: 1280, height: 720 },

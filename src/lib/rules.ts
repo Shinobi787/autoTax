@@ -128,6 +128,86 @@ export function allowedCorrections(invoice: Invoice): Partial<Values> {
   }
   return allowed;
 }
+export function scenarioInsights(invoice: Invoice, values: Values = invoice.submitted) {
+  const findings = validate(invoice, values);
+  const verifiedFacts: string[] = [];
+  const missingOrConflicting: string[] = [];
+  const unverifiedAssumptions: string[] = [
+    "No live GSTN taxpayer registry or NIC/IRP portal lookup was performed; validation is simulated locally.",
+    "Assumes customer master fixtures represent current billing registration unless disputed by a conflicting record.",
+  ];
+
+  const expectedTotal =
+    BigInt(invoice.taxablePaise) +
+    BigInt(invoice.cgstPaise) +
+    BigInt(invoice.sgstPaise);
+  if (BigInt(values.totalPaise || "0") === expectedTotal) {
+    verifiedFacts.push(
+      `Integer-paise check passed: taxable + CGST + SGST equals ${expectedTotal.toString()} paise.`,
+    );
+  } else {
+    verifiedFacts.push(
+      `Integer-paise arithmetic mismatch: submitted ${values.totalPaise} paise vs computed ${expectedTotal.toString()} paise.`,
+    );
+  }
+
+  if (invoice.masters.length === 1) {
+    verifiedFacts.push(
+      `Single customer master (${invoice.masters[0].id}) is available for deterministic field comparison.`,
+    );
+  } else if (invoice.masters.length > 1) {
+    missingOrConflicting.push(
+      `Conflicting customer master records (${invoice.masters.map((m) => m.id).join(" vs ")}) disagree on recipient details.`,
+    );
+  } else {
+    missingOrConflicting.push(
+      "Missing customer master record: no authoritative reference is available in the synthetic directory.",
+    );
+  }
+
+  for (const f of findings) {
+    if (f.code === "DUPLICATE") {
+      verifiedFacts.push(
+        `Cross-fixture duplicate detected: document reference ${values.documentReference} already exists on another invoice.`,
+      );
+    } else if (f.code === "CLASSIFICATION") {
+      missingOrConflicting.push(
+        `Classification "${values.classification || "Missing"}" cannot be verified without regulatory HSN/SAC tax treatment review.`,
+      );
+    } else if (f.code === "UNCLASSIFIED") {
+      missingOrConflicting.push(
+        "Validation response code is unclassified; root cause cannot be derived from current evidence.",
+      );
+    } else if (f.code === "REQUIRED" || f.code === "FORMAT") {
+      verifiedFacts.push(f.message);
+    }
+  }
+
+  const fieldExplanations: Partial<Record<Field, string>> = {};
+  if (invoice.masters.length === 1) {
+    const m = invoice.masters[0];
+    if (invoice.submitted.gstin !== m.values.gstin) {
+      fieldExplanations.gstin = `Submitted GSTIN (${invoice.submitted.gstin || "Missing"}) differs from ${m.title} (${m.id}: ${m.values.gstin}).`;
+    }
+    if (invoice.submitted.legalName !== m.values.legalName) {
+      fieldExplanations.legalName = `Legal name is ${invoice.submitted.legalName ? `"${invoice.submitted.legalName}"` : "missing"}; ${m.title} (${m.id}) records "${m.values.legalName}".`;
+    }
+    if (invoice.submitted.placeOfSupply !== m.values.placeOfSupply) {
+      fieldExplanations.placeOfSupply = `Submitted place of supply (${invoice.submitted.placeOfSupply}) differs from ${m.id} (${m.values.placeOfSupply}).`;
+    }
+  }
+  if (invoice.submitted.totalPaise !== expectedTotal.toString()) {
+    fieldExplanations.totalPaise = `Submitted total (${invoice.submitted.totalPaise} paise) differs from exact integer-paise sum of taxable (${invoice.taxablePaise}) + CGST (${invoice.cgstPaise}) + SGST (${invoice.sgstPaise}) = ${expectedTotal.toString()} paise (E01).`;
+  }
+
+  return {
+    verifiedFacts,
+    missingOrConflicting,
+    unverifiedAssumptions,
+    fieldExplanations,
+  };
+}
+
 export function demoInvestigate(invoice: Invoice): Investigation {
   const findings = validate(invoice),
     allowed = allowedCorrections(invoice);
@@ -137,18 +217,63 @@ export function demoInvestigate(invoice: Invoice): Investigation {
     evidenceIds: field === "totalPaise" ? ["E01"] : ["E01", "E02"],
   }));
   const escalate = corrections.length === 0;
+  let summary = escalate
+    ? "Available records do not support a safe correction. A specialist review is required."
+    : "The submitted invoice differs from the available source records. A local draft correction is available for human verification.";
+  let recommendedAction = escalate
+    ? "Escalate and obtain authoritative supporting evidence."
+    : "Verify the cited source records, review the proposed values, then revalidate the local draft.";
+
+  if (invoice.category === "Recipient GSTIN discrepancy" && !escalate) {
+    summary =
+      "Submitted recipient GSTIN does not match the customer master record (E02). Updating the local draft GSTIN resolves the format/master mismatch.";
+    recommendedAction =
+      "Compare E01 and E02 recipient GSTIN values, confirm the customer master record, and approve the local draft correction.";
+  } else if (invoice.category === "Invoice amount inconsistency" && !escalate) {
+    summary =
+      "Submitted invoice total disagrees with the deterministic integer-paise sum of taxable value, CGST, and SGST on E01.";
+    recommendedAction =
+      "Verify the invoice line totals in E01 and approve the recomputed total in the local draft.";
+  } else if (invoice.category === "Missing required information" && !escalate) {
+    summary =
+      "A mandatory recipient field (legal name) is blank on the submitted invoice (E01) and is present in customer master E02.";
+    recommendedAction =
+      "Inspect customer master E02 to verify the legal name before approving the local draft update.";
+  } else if (invoice.category === "Duplicate document reference") {
+    summary =
+      "Document reference collides with another registered invoice in the dataset. Automatic renumbering or blind resubmission is unsafe.";
+    recommendedAction =
+      "Escalate to operations to confirm whether this is a true duplicate filing or requires an authorized ERP credit/new document sequence.";
+  } else if (invoice.category === "Uncertain classification") {
+    summary =
+      "Classification code is marked UNKNOWN. Automated tools must not infer HSN/SAC tax treatment without specialist review.";
+    recommendedAction =
+      "Escalate to a tax specialist to confirm the authoritative HSN/SAC classification.";
+  } else if (invoice.category === "Conflicting customer records") {
+    summary =
+      "Multiple customer master records (E02 and E04) contain conflicting recipient GSTINs. Selecting one without verification risks misreporting.";
+    recommendedAction =
+      "Escalate or request additional evidence to confirm which customer registration is authoritative.";
+  } else if (invoice.category === "Insufficient evidence") {
+    summary =
+      "Required recipient GSTIN is missing and no customer master record is available to corroborate the correct registration.";
+    recommendedAction =
+      "Request additional customer registration evidence or escalate before any draft edit.";
+  } else if (invoice.category === "Unclassified validation failure") {
+    summary =
+      "The simulated upstream failure does not match a verified rule or available master discrepancy.";
+    recommendedAction =
+      "Escalate to a tax specialist with original validation payload E03 attached.";
+  }
+
   return {
-    summary: escalate
-      ? "Available records do not support a safe correction. A specialist review is required."
-      : "The submitted invoice differs from the available source records. A local draft correction is available for human verification.",
+    summary,
     discrepancies: findings.map((f) => ({
       description: f.message,
       evidenceIds: f.evidenceIds,
     })),
     evidenceIds: [...new Set(findings.flatMap((f) => f.evidenceIds))],
-    recommendedAction: escalate
-      ? "Escalate and obtain authoritative supporting evidence."
-      : "Verify the cited source records, review the proposed values, then revalidate the local draft.",
+    recommendedAction,
     corrections,
     limitations: [
       "Synthetic records only. No government registry or live tax validation was consulted.",

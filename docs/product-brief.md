@@ -1,35 +1,33 @@
-# Product brief
+# Product Brief
 
-## Users and job to be done
+## Concept & Positioning
 
-Enterprise tax analysts, accounts-receivable operations, tax managers, and reviewers need to diagnose rejected invoices, reconcile available records, make defensible corrections, and retain a clear decision history.
+**autoTax — Exception Resolution** is an independent concept prototype for Masters India IT Solutions. It models how an intelligent exception-resolution workspace could extend an enterprise GST and e-invoicing suite without implying official Masters India ownership, endorsement, or release.
 
-When an invoice is blocked, help an analyst identify the actual discrepancy, locate its supporting records, and route a verified draft correction or escalation without losing the original submission.
+## Target Users & Job to Be Done
+
+GST executives, tax professionals, accounts receivable executives, and finance operations reviewers need to:
+
+1. **Triage** blocked invoices using transparent, deterministic priority rules (age, invoice value, duplicate/conflicting record urgency, and evidence availability).
+2. **Investigate** technical rejection codes alongside read-only invoice details, customer masters, and deterministic arithmetic/format checks.
+3. **Verify & Decide** whether to approve an evidence-backed local draft correction, edit the proposed value, request additional evidence, reject the proposal, or escalate to a tax specialist.
+4. **Audit & Evaluate** every action chronologically and measure usability in supervised research sessions.
 
 ## Hypothesis
 
-Evidence-backed explanations and editable proposals may reduce median resolution time without reducing expert-reviewed correctness or human approval compliance. No customer interviews or field validation have been conducted in this implementation.
+Pairing technical validation failures with interactive source evidence, clear separation between deterministic facts and unverified AI interpretations, and editable draft proposals may reduce resolution effort while maintaining 100% human approval compliance. This hypothesis remains unvalidated in a live field pilot.
 
-## Scope and stories
+## Implemented Capabilities
 
-| Story                                      | Acceptance criterion                                                                                    |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| As an analyst, I can prioritize exceptions | Search, category, owner, status filters, pagination and CSV export operate on 32 synthetic records      |
-| I can investigate a discrepancy            | Submitted values, customer masters, original simulated response, and deterministic findings are visible |
-| I can trace recommendations                | Evidence IDs open the corresponding source and create review events                                     |
-| I can use AI transparently                 | Live and deterministic demo provenance are explicit; unavailable service never silently becomes demo    |
-| I can continue without a model             | Manual proposals and specialist escalation work without API credentials                                 |
-| As a reviewer, I control changes           | Evidence must be opened, comments entered, and verification confirmed before approval                   |
-| I can challenge a proposal                 | Values are editable; rejection and escalation generate attributed events                                |
-| I can trust the resolution state           | Original data is preserved; only local drafts change; failed checks leave the exception open            |
-| As a manager, I can inspect outcomes       | Local event metrics, funnel, audit history, JSON export and anonymous task summaries are functional     |
+| Area | Implemented Behavior |
+| --- | --- |
+| **Operational Overview** | Dynamic KPIs (Open, High-priority, Awaiting review, Resolved), Recommended next action, operational shortcuts, prioritized top-5 worklist with rule explanations, session chart, and category distribution. |
+| **Exception Inbox** | Filtered tabs (`All`, `Ready for review`, `Missing evidence`, `High priority`, `Escalated`, `Resolved`), search, multi-column/select sorting, priority/evidence/category/owner/status filters, active filter count & reset, batch demo investigation (bulk approval explicitly disabled), and CSV export. |
+| **Investigation Workspace** | Persistent 4-step workflow strip (`Investigate → Verify evidence → Approve correction → Revalidate`), mismatch highlights, tax-term help tooltips, right-side non-blocking Evidence Drawer (`E01`–`E04`), explicit separation of verified facts vs AI/demo interpretations vs missing evidence & assumptions, abstention on unsafe cases, manual fallback, and evidence requests. |
+| **Human Review & Audit** | Side-by-side comparison of Original value, Proposed value, and Human-edited value; mandatory evidence inspection, comments, and verification checkbox; separate approval vs simulated revalidation; chronological audit trail with human-readable change summaries and JSON export. |
+| **Guided Demo & Research** | Dismissible/replayable Guided Demo isolated from research mode; separate Usability Research mode with anonymous IDs, consent disclosure, counterbalanced A/B tasks, abandonment tracking, 5-point post-task feedback, CSV/JSON export, schema-validated multi-file import with deduplication, and grounded theme reporting. |
+| **Analytics & Governance** | Three isolated analytics tabs (`Current demo session`, `Actual usability research`, `Illustrative dashboard preview`), proposed pilot OKRs clearly marked as targets, deterministic 32-case fixture evaluation, and documented enterprise production prerequisites. |
 
-## Non-goals
+## Non-Goals & Guardrails
 
-No government submission, taxpayer registry access, real financial uploads, authentication, shared production database, immutable audit storage, legal determination of HSN/tax treatment, or statistically significant pilot claims. Deployment account setup is deferred by the user.
-
-## Design reconciliation
-
-The six HTML exports share the same design system. The implementation preserves their navigation structure, financial table density, source comparison, review form and audit view. Export-only state switches are replaced with actual workflow states. Illustrative fixed counts and accuracy figures are replaced with real local metrics or “Not measured.” Synthetic response codes use `SIM-*` rather than impersonating NIC/IRP responses. The original 60%/40% grid plus a gap could overflow; fractional columns account for the gap. The header's non-functional organization/profile selectors are static context. Referenced component HTML files were not supplied; reusable shell, panel, status, metric, table and evidence controls were built from the available exports.
-
-Company overview and job description were not present in the supplied workspace. No content from them is claimed or published.
+No real taxpayer records, GSTN/NIC/IRP portal submissions, authentication, shared database, immutable compliance storage, or statistically significant field claims are part of this prototype.

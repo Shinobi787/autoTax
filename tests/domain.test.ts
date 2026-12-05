@@ -7,7 +7,26 @@ import {
   validateInvestigation,
 } from "../src/lib/rules";
 import { approve, metrics, median } from "../src/lib/session";
-import { event, initialSession, type Session } from "../src/lib/domain";
+import {
+  containsSensitiveIdentifier,
+  event,
+  initialSession,
+  type ImportedResearchBundle,
+  type ResearchSession,
+  type Session,
+  type Trial,
+} from "../src/lib/domain";
+import { scenarioInsights } from "../src/lib/rules";
+import {
+  buildResearchCsv,
+  computeResearchMetrics,
+  evidenceAvailability,
+  extractGroundedThemes,
+  nextRecommendedAction,
+  sortInvoices,
+  triage,
+  validateAndMergeResearchImport,
+} from "../src/lib/readiness";
 const invoice = invoices[0];
 function ready(): Session {
   const s = initialSession();
@@ -207,5 +226,246 @@ describe("human approval and analytics", () => {
     expect(a.id).not.toBe(b.id);
     expect(a.actor).toBe("Human reviewer");
     expect(Number.isFinite(Date.parse(a.timestamp))).toBe(true);
+  });
+});
+
+describe("triage, prioritization, scenario insights, and research reporting", () => {
+  it("computes deterministic priority factors and evidence availability", () => {
+    expect(triage(invoices[0]).priority).toBe("Standard");
+    expect(triage(invoices[1]).priority).toBe("High");
+    expect(triage(invoices[1]).factors.some((f) => f.label === "Operational urgency")).toBe(true);
+    expect(evidenceAvailability(invoices[0])).toBe("Complete");
+    expect(evidenceAvailability(invoices[5])).toBe("Conflicting");
+    expect(evidenceAvailability(invoices[6])).toBe("Missing master");
+  });
+
+  it("sorts invoices by default queue order, priority, age, and amount", () => {
+    expect(sortInvoices(invoices, "default")[0].id).toBe(invoices[0].id);
+    const byPriority = sortInvoices(invoices, "priority");
+    expect(triage(byPriority[0]).priority).toBe("High");
+    const byAmount = sortInvoices(invoices, "amount");
+    expect(byAmount[0].amountPaise).toBeGreaterThanOrEqual(byAmount[1].amountPaise);
+    const byOldest = sortInvoices(invoices, "oldest");
+    expect(triage(byOldest[0]).ageHours).toBeGreaterThanOrEqual(triage(byOldest[1]).ageHours);
+    const byNewest = sortInvoices(invoices, "newest");
+    expect(triage(byNewest[0]).ageHours).toBeLessThanOrEqual(triage(byNewest[1]).ageHours);
+  });
+
+  it("recommends ready-for-review cases before open prioritized exceptions", () => {
+    const emptyRec = nextRecommendedAction(initialSession(), invoices);
+    expect(emptyRec.kind).toBe("investigate");
+    expect(triage(emptyRec.invoice!).priority).toBe("High");
+
+    const s = ready();
+    const readyRec = nextRecommendedAction(s, invoices);
+    expect(readyRec.kind).toBe("review");
+    expect(readyRec.invoice?.id).toBe(invoice.id);
+  });
+
+  it("distinguishes verified facts, missing evidence, and field explanations per scenario", () => {
+    const gstinInsights = scenarioInsights(invoices[0]);
+    expect(gstinInsights.fieldExplanations.gstin).toContain("E02");
+    expect(gstinInsights.unverifiedAssumptions.length).toBeGreaterThan(0);
+
+    const missingMasterInsights = scenarioInsights(invoices[6]);
+    expect(missingMasterInsights.missingOrConflicting.some((m) => m.includes("Missing customer master"))).toBe(true);
+
+    const conflictInsights = scenarioInsights(invoices[5]);
+    expect(conflictInsights.missingOrConflicting.some((m) => m.includes("Conflicting customer master"))).toBe(true);
+  });
+
+  it("detects real sensitive identifiers while allowing synthetic SYN/SYNTH fixtures", () => {
+    expect(containsSensitiveIdentifier("P-001")).toBe(false);
+    expect(containsSensitiveIdentifier("27SYNTH1000X1ZA")).toBe(false);
+    expect(containsSensitiveIdentifier("user@example.com")).toBe(true);
+    expect(containsSensitiveIdentifier("9876543210")).toBe(true);
+    expect(containsSensitiveIdentifier("27ABCDE1234F1Z5")).toBe(true);
+  });
+
+  it("validates research JSON imports, prevents duplicate counting, and blocks sensitive data", () => {
+    const sessionObj: ResearchSession = {
+      id: "sess-1",
+      participantId: "P-001",
+      sessionKind: "participant",
+      consentedAt: "2026-12-05T10:00:00.000Z",
+      context: { role: "GST Executive", experience: "1–3 years", familiarity: "Daily user" },
+      createdAt: "2026-12-05T10:00:00.000Z",
+    };
+    const taskObj: Trial = {
+      id: "task-1",
+      sessionId: "sess-1",
+      participantId: "P-001",
+      sessionKind: "participant",
+      variant: "B",
+      invoiceId: "SYN-2026-2048",
+      startedAt: "2026-12-05T10:01:00.000Z",
+      completedAt: "2026-12-05T10:01:30.000Z",
+      completionStatus: "completed",
+      actions: 6,
+      evidenceInspected: ["E01", "E02"],
+      correct: true,
+      assistance: false,
+      assistanceMode: "demo",
+      recommendationOutcome: "accepted",
+      feedback: {
+        easeIdentify: 5,
+        evidenceClarity: 5,
+        correctionComfort: 4,
+        mostDifficult: "Checking the customer master record took a moment.",
+      },
+    };
+    const validBundle: ImportedResearchBundle = {
+      schemaVersion: 1,
+      exportedAt: "2026-12-05T10:05:00.000Z",
+      session: sessionObj,
+      trials: [taskObj],
+    };
+
+    const firstImport = validateAndMergeResearchImport(
+      JSON.stringify(validBundle),
+      [],
+      [],
+      [],
+    );
+    expect(firstImport.addedTasks).toBe(1);
+    expect(firstImport.skippedDuplicateSession).toBe(false);
+
+    const dupImport = validateAndMergeResearchImport(
+      JSON.stringify(validBundle),
+      [sessionObj],
+      [taskObj],
+      [validBundle],
+    );
+    expect(dupImport.skippedDuplicateSession).toBe(true);
+    expect(dupImport.addedTasks).toBe(0);
+    expect(dupImport.skippedDuplicateTasks).toBe(1);
+
+    expect(() =>
+      validateAndMergeResearchImport(
+        JSON.stringify({
+          ...validBundle,
+          session: { ...sessionObj, participantId: "alice@company.com" },
+        }),
+        [],
+        [],
+        [],
+      ),
+    ).toThrow("Import rejected");
+
+    expect(() =>
+      validateAndMergeResearchImport(JSON.stringify({ invalid: true }), [], [], []),
+    ).toThrow();
+  });
+
+  it("computes isolated research metrics, separates live vs simulated, and grounds themes", () => {
+    const sessions: ResearchSession[] = [
+      {
+        id: "s-part",
+        participantId: "P-001",
+        sessionKind: "participant",
+        consentedAt: "2026-12-05T10:00:00.000Z",
+        context: { role: "GST Executive", experience: "1–3 years", familiarity: "Daily user" },
+        createdAt: "2026-12-05T10:00:00.000Z",
+      },
+      {
+        id: "s-qa",
+        participantId: "QA-1",
+        sessionKind: "internal_qa",
+        consentedAt: "2026-12-05T10:00:00.000Z",
+        context: { role: "Finance Operations", experience: "3–5 years", familiarity: "Daily user" },
+        createdAt: "2026-12-05T10:00:00.000Z",
+      },
+    ];
+    const tasks: Trial[] = [
+      {
+        id: "t1",
+        sessionId: "s-part",
+        participantId: "P-001",
+        sessionKind: "participant",
+        variant: "A",
+        invoiceId: "SYN-2026-2048",
+        startedAt: "2026-12-05T10:00:00.000Z",
+        completedAt: "2026-12-05T10:00:40.000Z",
+        completionStatus: "completed",
+        actions: 8,
+        correct: true,
+        assistance: false,
+        assistanceMode: "manual",
+        recommendationOutcome: "accepted",
+        feedback: { easeIdentify: 3, evidenceClarity: 4, correctionComfort: 3, mostDifficult: "Manual typing GSTIN" },
+      },
+      {
+        id: "t2",
+        sessionId: "s-part",
+        participantId: "P-001",
+        sessionKind: "participant",
+        variant: "B",
+        invoiceId: "SYN-2026-2056",
+        startedAt: "2026-12-05T10:01:00.000Z",
+        completedAt: "2026-12-05T10:01:15.000Z",
+        completionStatus: "completed",
+        actions: 5,
+        correct: true,
+        assistance: false,
+        assistanceMode: "live",
+        recommendationOutcome: "edited",
+        feedback: { easeIdentify: 5, evidenceClarity: 5, correctionComfort: 5 },
+      },
+      {
+        id: "t3",
+        sessionId: "s-part",
+        participantId: "P-001",
+        sessionKind: "participant",
+        variant: "B",
+        invoiceId: "SYN-2026-2064",
+        startedAt: "2026-12-05T10:02:00.000Z",
+        completedAt: "2026-12-05T10:02:10.000Z",
+        completionStatus: "abandoned",
+        actions: 2,
+        correct: false,
+        assistance: true,
+        escalated: true,
+        recommendationOutcome: "escalated",
+      },
+      {
+        id: "t-qa",
+        sessionId: "s-qa",
+        participantId: "QA-1",
+        sessionKind: "internal_qa",
+        variant: "B",
+        invoiceId: "SYN-2026-2072",
+        startedAt: "2026-12-05T10:03:00.000Z",
+        completedAt: "2026-12-05T10:03:05.000Z",
+        completionStatus: "completed",
+        actions: 4,
+        correct: true,
+        assistance: false,
+        assistanceMode: "demo",
+      },
+    ];
+
+    const participantReport = computeResearchMetrics(tasks, sessions, "participant");
+    expect(participantReport.sessionCount).toBe(1);
+    expect(participantReport.completedCount).toBe(2);
+    expect(participantReport.abandonedCount).toBe(1);
+    expect(participantReport.manualMedianMs).toBe(40000);
+    expect(participantReport.liveMedianMs).toBe(15000);
+    expect(participantReport.simulatedCount).toBe(0);
+    expect(participantReport.avgEase).toBe(4);
+    expect(participantReport.acceptanceRate).toBe(100);
+    expect(participantReport.escalationFrequency).toBeCloseTo(33.33, 1);
+
+    const themes = extractGroundedThemes(tasks.filter((t) => t.sessionKind === "participant"));
+    expect(themes.length).toBeGreaterThanOrEqual(1);
+    expect(
+      themes.some((th) =>
+        th.citations.some((c) => c.quote === "Manual typing GSTIN"),
+      ),
+    ).toBe(true);
+
+    const csv = buildResearchCsv(tasks, sessions);
+    expect(csv).toContain("ParticipantID");
+    expect(csv).toContain("P-001");
+    expect(csv).toContain("Manual typing GSTIN");
   });
 });

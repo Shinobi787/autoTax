@@ -1,27 +1,24 @@
-# Build log
+# Build Log
 
-## Implementation session — 5 December 2026
+## Phase 1 — Initial MVP (5 December 2026)
 
-Built with the Codex coding assistant, local Node.js/npm tooling, TypeScript, Vitest and Playwright. No subagents were used. Tool-reported test/build durations are recorded where available; total active development time was not measured reliably and is not claimed.
+- Built Next.js App Router prototype with 32 synthetic e-invoice fixtures, deterministic integer-paise validation rules, restricted `/api/investigate` endpoint behind `InvestigationProvider`, local session persistence, and Vitest + Playwright verification.
 
-1. Inspected the workspace and Git state before edits. No pre-existing application or Git repository was present. Read the supplied design system and all six HTML screen exports, including their structure and extracted text. Company overview/job-description documents were absent.
-2. Reconciled the exports: shared design tokens and shell, functional state transitions replacing design toggles, actual local metrics replacing fixed illustrative data, and explicit simulated validation codes.
-3. Created the Next.js app and bundled fonts. Added 32 JSON fixtures, deterministic rules, structured output schema, OpenAI provider adapter, restricted API, human approval/revalidation, audit and analytics logic.
-4. Connected overview, inbox, investigation, review, history and analytics. Added browser persistence, evidence dialogs, CSV/JSON exports, manual fallback, reset, user-testing tasks and feedback.
-5. Initial sandbox dependency fetch failed with DNS/network restrictions. The approved npm installation path succeeded. Dependency audit identified issues in Vitest 3; upgraded to compatible Vitest 5.1.2, after which npm reported zero vulnerabilities.
-6. Initial type check passed. Lint identified assignment to global location; changed navigation to the browser history API. Added comprehensive unit/API and production browser tests.
-7. The user explicitly deferred GitHub/Vercel account connection and requested local completion. No repository publication, Vercel deployment, or provider-secret configuration is claimed.
-8. Browser QA found and fixed a mobile grid overflow caused by the evidence table's intrinsic width. Added a zero minimum width to the containing column. The usability-task test also exposed synchronous click bookkeeping interfering with a controlled checkbox; deferred counting until after native/React event handling.
-9. Corrected test harness issues: distinguished application errors from Next.js's route announcer, used an explicit JSON import attribute under ESM, excluded generated Playwright reports from lint, and restarted a stale test server after a rebuild. Sandbox Chromium launch failed; the approved browser-testing context worked.
-10. Final verification passed: 61 unit/API tests, 13 Chromium end-to-end tests, type check, lint, production build, npm dependency audit, and heuristic secret scan. Captured and visually inspected the investigation and analytics desktop screenshots. Initialized local Git on main; no remote was configured.
+## Phase 2 — Masters India Brand Alignment (5 December 2026)
 
-## Decisions and trade-offs
+- Replaced legacy teal palette with Masters India-inspired royal-blue tokens (`#1B2883`, `#14216E`, `#1890FF`, `#498BE6`, `#F2F5FC`, `#F8F9FC`, `#FFFFFF`, `#1D2933`, `#667085`, `#E2E6ED`, `#63A844`, `#C58A18`, `#C83E3E`) and accessible semantic text variants.
+- Applied category-specific Lucide outline iconography (`1.85` stroke weight), operational shortcut tiles on Overview, compact icon-assisted table controls (`Investigate`, `Review`, `View`, `Export`, `Escalate`), and semantic status pills.
+- Added optional `PLAYWRIGHT_PORT` override in `playwright.config.ts` (defaulting to `3000`) to allow isolated E2E verification when port `3000` is occupied.
 
-- Hash-addressable screens share one client workspace and state; Next.js serves the app and API together.
-- LocalStorage avoids external infrastructure but does not provide enterprise persistence or immutable audit records.
-- Conservative correction allowlists make the demonstration safe and predictable; uncertain cases escalate rather than guessing.
-- Live AI is opt-in and disabled without credentials. In-process throttling is supplemented by documented deployment requirements for edge rate controls and provider budgets.
-- Comparison and approval use the supplied visual language. Non-functional exported controls and fabricated metrics were removed.
-- Runtime source records are synthetic and the private references are excluded from Git, public assets and deployment upload.
+## Phase 3 — Pilot-Ready Customer Validation Refinement (5 December 2026)
 
-Final validation and screenshot details are recorded in `docs/evaluation.md`.
+- **Actionable Overview:** Added dynamic `High-priority exceptions` KPI, `Recommended next action` bar, deterministic rule-ranked `Prioritized exception worklist` with explicit age/value/urgency factors, and replayable `Guided demonstration`.
+- **Exception Triage:** Added Inbox view tabs (`All exceptions`, `Ready for review`, `Missing evidence`, `High priority`, `Escalated`, `Resolved`), priority and evidence availability filters, active filter counts and reset, sortable headings, and batch selection with batch deterministic demo investigation (explicitly disallowing bulk financial approval).
+- **Flagship Investigation & Human Review:** Added persistent 4-step workflow strip (`Investigate → Verify evidence → Approve correction → Revalidate`), non-blocking right-side Evidence Drawer (`role="dialog"`), `scenarioInsights` separating verified facts vs AI/demo interpretations vs missing evidence & assumptions, `Request additional evidence` workflow, tax-term tooltips, and explicit Original vs Proposed vs Human-edited value display with human-readable chronological audit summaries.
+- **Usability Research Mode & Reporting:** Built `src/components/research.tsx` with anonymous participant IDs, sensitive-pattern rejection, consent disclosure, `Participant research` vs `Internal QA` separation, Guided Demo suppression during research, task abandonment tracking, 5-point post-task questionnaire, JSON/CSV export, schema-validated multi-file import with duplicate prevention, grounded feedback themes, and three separated analytics views (`Current demo session`, `Actual usability research`, `Illustrative dashboard preview`).
+- **QA & Visual Polish:** Centered modal `<dialog>` (`margin: auto` overriding Tailwind v4 Preflight reset), fixed scroll/focus state before full-page screenshot capture, expanded unit and E2E tests, and updated pilot documentation.
+
+## Key Trade-offs
+
+- Browser `localStorage` + portable validated JSON exports allow multi-participant research aggregation without requiring database infrastructure, while enterprise authentication, RBAC, and immutable audit storage remain documented prerequisites for a live-data pilot.
+- Conservative deterministic `allowedCorrections` prevent hallucinated invoice edits or blind duplicate/classification guesses, prioritizing safety and abstention over automation coverage.

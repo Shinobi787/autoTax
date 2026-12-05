@@ -1,30 +1,40 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
+  ArrowUpDown,
   BarChart3,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Clock3,
   Download,
+  Eye,
   FileCheck2,
+  FileSearch,
   FileText,
   FlaskConical,
+  HelpCircle,
   History,
   Inbox,
   LayoutDashboard,
   Menu,
+  Play,
   RotateCcw,
   Search,
   ShieldCheck,
   X,
-  AlertCircle,
-  BookOpen,
 } from "lucide-react";
 import {
   BarChart,
   Bar,
+  Cell,
   CartesianGrid,
   XAxis,
   YAxis,
@@ -46,9 +56,31 @@ import {
   type Values,
   type Result,
   type Evidence,
+  type Event as AuditEvent,
 } from "@/lib/domain";
 import { caseFor, approve, metrics, median } from "@/lib/session";
-import { demoInvestigate, validate, validateInvestigation } from "@/lib/rules";
+import {
+  demoInvestigate,
+  scenarioInsights,
+  validate,
+  validateInvestigation,
+} from "@/lib/rules";
+import {
+  evidenceAvailability,
+  nextRecommendedAction,
+  sortInvoices,
+  triage,
+  type SortOrder,
+} from "@/lib/readiness";
+import {
+  AboutPrototype,
+  GuidedOverview,
+  GuideSteps,
+  IllustrativeDashboard,
+  TermHelp,
+  WorkflowIndicator,
+} from "./refinements";
+import { ResearchReportingPanel, TestingWorkspace } from "./research";
 
 const STORAGE = "taxresolve.session.v1";
 type View =
@@ -59,6 +91,15 @@ type View =
   | "history"
   | "analytics"
   | "testing";
+
+type InboxTab =
+  | "all"
+  | "ready"
+  | "missing_evidence"
+  | "high_priority"
+  | "escalated"
+  | "resolved";
+
 const nav = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "inbox", label: "Exception inbox", icon: Inbox },
@@ -66,6 +107,7 @@ const nav = [
   { id: "analytics", label: "Resolution analytics", icon: BarChart3 },
   { id: "testing", label: "User testing", icon: FlaskConical },
 ] as const;
+
 function download(name: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: "application/json",
@@ -77,16 +119,92 @@ function download(name: string, data: unknown) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+function statusTone(value: string) {
+  if (value === "Resolved") return "status-resolved";
+  if (value === "Ready for review") return "status-review";
+  if (value === "Investigating" || value === "Manual investigation")
+    return "status-progress";
+  if (
+    value === "Rejected" ||
+    value === "Validation failed" ||
+    value === "Service unavailable"
+  )
+    return "status-rejected";
+  if (
+    value === "Escalated" ||
+    value === "Needs escalation" ||
+    value === "Awaiting evidence"
+  )
+    return "status-escalated";
+  return "status-open";
+}
+
 function Status({ value }: { value: string }) {
   return (
-    <span
-      className={`status ${value === "Resolved" ? "success" : value === "Escalated" || value === "Validation failed" ? "warning" : ""}`}
-    >
+    <span className={`status ${statusTone(value)}`}>
       <i />
       {value}
     </span>
   );
 }
+
+function PriorityBadge({ priority, reason }: { priority: string; reason: string }) {
+  const cls =
+    priority === "High"
+      ? "status-rejected"
+      : priority === "Medium"
+        ? "status-review"
+        : "status-open";
+  return (
+    <span className={`status ${cls}`} title={reason}>
+      <i />
+      {priority}
+    </span>
+  );
+}
+
+function summarizeAuditEvent(e: AuditEvent): string | null {
+  const m = e.metadata;
+  if (!m || !Object.keys(m).length) return null;
+  if (e.action === "Evidence reviewed" && m.evidenceId) {
+    return `Inspected source record ${String(m.evidenceId)}`;
+  }
+  if (e.action === "Investigation started" && m.mode) {
+    return `Mode: ${String(m.mode)}`;
+  }
+  if (e.action === "Investigation completed") {
+    return `Mode: ${String(m.mode || "demo")}${typeof m.latencyMs === "number" ? ` · Latency: ${m.latencyMs}ms` : ""}`;
+  }
+  if (e.action === "Recommendation generated" && m.status) {
+    return `Outcome: ${String(m.status).replaceAll("_", " ")}`;
+  }
+  if (e.action === "Recommendation edited" && m.changes) {
+    const entries = Object.entries(m.changes as Record<string, string>);
+    return entries.map(([k, v]) => `${k} → ${v}`).join(", ");
+  }
+  if (e.action === "Human approval recorded") {
+    const parts: string[] = [];
+    if (m.changes) {
+      parts.push(
+        Object.entries(m.changes as Record<string, string>)
+          .map(([k, v]) => `${k} → ${v}`)
+          .join(", "),
+      );
+    }
+    if (m.comment) parts.push(`Comment: "${String(m.comment)}"`);
+    return parts.join(" · ");
+  }
+  if (e.action === "Simulated validation completed") {
+    return m.passed
+      ? "All deterministic checks passed on local draft"
+      : "Validation failed; exception remains open";
+  }
+  if (m.comment) return String(m.comment);
+  if (m.note) return String(m.note);
+  return null;
+}
+
 function Stat({
   label,
   value,
@@ -104,6 +222,7 @@ function Stat({
     </div>
   );
 }
+
 function Panel({
   title,
   subtitle,
@@ -128,6 +247,7 @@ function Panel({
     </section>
   );
 }
+
 function Empty({ children }: { children: React.ReactNode }) {
   return (
     <div className="empty">
@@ -136,22 +256,33 @@ function Empty({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
 const duration = (ms: number | null) =>
   ms === null
     ? "Not measured"
     : ms < 60000
       ? `${(ms / 1000).toFixed(1)}s`
       : `${(ms / 60000).toFixed(1)}m`;
+
 export default function Workspace() {
   const [session, setSession] = useState<Session>(initialSession),
     [loaded, setLoaded] = useState(false),
     [view, setView] = useState<View>("overview"),
     [selected, setSelected] = useState(invoices[0].id),
     [menu, setMenu] = useState(false),
+    [inboxTab, setInboxTab] = useState<InboxTab>("all"),
     [query, setQuery] = useState(""),
     [category, setCategory] = useState("All"),
+    [priorityFilter, setPriorityFilter] = useState("All"),
+    [evidenceFilter, setEvidenceFilter] = useState("All"),
     [owner, setOwner] = useState("All"),
     [status, setStatus] = useState("All"),
+    [sort, setSort] = useState<SortOrder>("default"),
+    [selectedIds, setSelectedIds] = useState<string[]>([]),
+    [analyticsView, setAnalyticsView] = useState<
+      "session" | "research" | "illustrative"
+    >("session"),
+    [about, setAbout] = useState(false),
     [page, setPage] = useState(0),
     [mode, setMode] = useState<"demo" | "live">("demo"),
     [busy, setBusy] = useState(false),
@@ -166,10 +297,14 @@ export default function Workspace() {
     [verified, setVerified] = useState(false),
     [manual, setManual] = useState(false),
     [manualField, setManualField] = useState<Field>("gstin"),
-    [manualValue, setManualValue] = useState("");
+    [manualValue, setManualValue] = useState(""),
+    [requestEvidenceOpen, setRequestEvidenceOpen] = useState(false),
+    [evidenceRequestNote, setEvidenceRequestNote] = useState("");
+
   const ref = useRef(session),
     dialog = useRef<HTMLDialogElement>(null),
     pending = useRef(false);
+
   useEffect(() => {
     let s = initialSession();
     try {
@@ -207,10 +342,12 @@ export default function Workspace() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
   useEffect(() => {
-    if (source || audit || reset) dialog.current?.showModal();
+    if (audit || reset || about) dialog.current?.showModal();
     else dialog.current?.close();
-  }, [source, audit, reset]);
+  }, [audit, reset, about]);
+
   const commit = (s: Session) => {
     // Click capture updates counters before child handlers; retain that newest count.
     const next = {
@@ -234,6 +371,7 @@ export default function Workspace() {
       );
     }
   };
+
   const update = (
     id: string,
     fn: (c: ReturnType<typeof caseFor>) => ReturnType<typeof caseFor>,
@@ -241,10 +379,10 @@ export default function Workspace() {
     const s = ref.current;
     commit({ ...s, cases: { ...s.cases, [id]: fn(caseFor(s, id)) } });
   };
+
   const trackAction = () => {
     const active = ref.current.trials.findLast((t) => !t.completedAt);
     if (!active) return;
-    // Let native checkbox and React change handlers finish before updating session state.
     setTimeout(() => {
       const s = ref.current;
       commit({
@@ -255,6 +393,7 @@ export default function Workspace() {
       });
     }, 0);
   };
+
   const go = (v: View, id = selected) => {
     setView(v);
     setSelected(id);
@@ -262,14 +401,43 @@ export default function Workspace() {
     setError("");
     setNotice("");
     setManual(false);
+    setRequestEvidenceOpen(false);
+    setEvidenceRequestNote("");
+    setSource(null);
     setTab("invoice");
     window.history.pushState(null, "", `#${v}/${id}`);
   };
+
   const invoice = invoices.find((i) => i.id === selected)!,
     current = caseFor(session, selected),
     result = current.result,
     stats = metrics(session),
-    activeTrial = session.trials.findLast((t) => !t.completedAt);
+    activeTrial = session.trials.findLast((t) => !t.completedAt),
+    activeResearchSession = session.researchSessions?.find(
+      (rs) => rs.id === session.activeResearchSessionId,
+    ),
+    inResearchMode = Boolean(activeTrial || activeResearchSession);
+
+  function startGuide() {
+    if (inResearchMode) return;
+    const representative = invoices.find(
+      (i) =>
+        i.category === "Recipient GSTIN discrepancy" &&
+        caseFor(ref.current, i.id).status === "Open",
+    );
+    if (!representative) {
+      setNotice(
+        "All walkthrough examples have been explored. Reset the demo for a fresh walkthrough, or continue with your existing cases.",
+      );
+      return;
+    }
+    commit({
+      ...ref.current,
+      guide: { dismissed: false, invoiceId: representative.id },
+    });
+    go("investigation", representative.id);
+  }
+
   const openEvidence = (e: Evidence) => {
     setSource(e);
     update(selected, (c) => ({
@@ -282,14 +450,34 @@ export default function Workspace() {
         }),
       ],
     }));
+    const s = ref.current;
+    const active = s.trials.findLast(
+      (t) => !t.completedAt && t.invoiceId === selected,
+    );
+    if (active) {
+      commit({
+        ...s,
+        trials: s.trials.map((t) =>
+          t.id === active.id
+            ? {
+                ...t,
+                evidenceInspected: [
+                  ...new Set([...(t.evidenceInspected ?? []), e.id]),
+                ],
+              }
+            : t,
+        ),
+      });
+    }
   };
+
   const evidenceLinks = (ids: string[]) =>
     ids.map((id) => (
       <button
         className="evidence-link"
         key={id}
         onClick={() => {
-          const e = invoice.evidence.find((e) => e.id === id);
+          const e = invoice.evidence.find((ev) => ev.id === id);
           if (e) openEvidence(e);
         }}
       >
@@ -297,6 +485,7 @@ export default function Workspace() {
         <BookOpen size={12} />
       </button>
     ));
+
   async function investigate() {
     if (pending.current) return;
     pending.current = true;
@@ -349,6 +538,19 @@ export default function Workspace() {
           ),
         ],
       }));
+      const s = ref.current;
+      commit({
+        ...s,
+        trials: s.trials.map((t) =>
+          !t.completedAt && t.invoiceId === id
+            ? {
+                ...t,
+                assistanceMode: r.mode,
+                modes: [...new Set([...(t.modes ?? []), r.mode])],
+              }
+            : t,
+        ),
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Investigation failed.");
       update(id, (c) => ({
@@ -365,6 +567,65 @@ export default function Workspace() {
       setBusy(false);
     }
   }
+
+  function batchInvestigateSelected() {
+    const eligible = selectedIds.filter((id) => {
+      const st = caseFor(ref.current, id).status;
+      return st !== "Resolved" && st !== "Ready for review";
+    });
+    if (!eligible.length) {
+      setNotice(
+        "No open or pending selected exceptions require demo investigation.",
+      );
+      return;
+    }
+    let nextCases = { ...ref.current.cases };
+    for (const id of eligible) {
+      const inv = invoices.find((x) => x.id === id);
+      if (!inv) continue;
+      const investigation = validateInvestigation(demoInvestigate(inv), inv);
+      const r: Result = {
+        investigation,
+        mode: "demo",
+        provider: "Deterministic examples (batch)",
+        latencyMs: 0,
+      };
+      const existing = caseFor({ ...ref.current, cases: nextCases }, id);
+      nextCases = {
+        ...nextCases,
+        [id]: {
+          ...existing,
+          result: r,
+          status:
+            investigation.status === "escalate"
+              ? "Needs escalation"
+              : "Ready for review",
+          reviewedEvidence: [],
+          events: [
+            ...existing.events,
+            event(id, "Investigation started", "Human reviewer", {
+              mode: "demo",
+              batch: true,
+            }),
+            event(id, "Investigation completed", "Demo rules", {
+              mode: "demo",
+              latencyMs: 0,
+              batch: true,
+            }),
+            event(id, "Recommendation generated", "Demo rules", {
+              status: investigation.status,
+            }),
+          ],
+        },
+      };
+    }
+    commit({ ...ref.current, cases: nextCases });
+    setSelectedIds([]);
+    setNotice(
+      `Batch demo investigation completed for ${eligible.length} case(s). Individual human evidence review and approval remain required.`,
+    );
+  }
+
   function startManual() {
     setManual(true);
     setManualValue("");
@@ -381,6 +642,7 @@ export default function Workspace() {
       ],
     }));
   }
+
   function saveManual() {
     if (!manualValue.trim()) return;
     const investigation = {
@@ -432,74 +694,150 @@ export default function Workspace() {
       ],
     }));
     setManual(false);
+    const s = ref.current;
+    commit({
+      ...s,
+      trials: s.trials.map((t) =>
+        !t.completedAt && t.invoiceId === selected
+          ? {
+              ...t,
+              assistanceMode: t.assistanceMode ?? "manual",
+              modes: [...new Set([...(t.modes ?? []), "manual" as const])],
+            }
+          : t,
+      ),
+    });
   }
-  function review() {
-    if (!result) return;
+
+  function openReview(id = selected) {
+    const targetCase = caseFor(ref.current, id);
+    if (!targetCase.result) return;
     setChanges(
       Object.fromEntries(
-        result.investigation.corrections.map((c) => [c.field, c.value]),
+        targetCase.result.investigation.corrections.map((c) => [
+          c.field,
+          c.value,
+        ]),
       ),
     );
     setComments("");
     setVerified(false);
+    update(id, (c) => ({
+      ...c,
+      events: [...c.events, event(id, "Recommendation reviewed")],
+    }));
+    go("review", id);
+  }
+
+  function review() {
+    openReview(selected);
+  }
+
+  function requestEvidence(note: string) {
     update(selected, (c) => ({
       ...c,
-      events: [...c.events, event(selected, "Recommendation reviewed")],
+      status: "Awaiting evidence",
+      events: [
+        ...c.events,
+        event(selected, "Additional evidence requested", "Human reviewer", {
+          note:
+            note.trim() ||
+            "Requested authoritative customer master / supporting tax record.",
+        }),
+      ],
     }));
-    go("review");
+    setRequestEvidenceOpen(false);
+    setEvidenceRequestNote("");
+    setNotice(
+      "Additional evidence requested. Status updated to Awaiting evidence.",
+    );
   }
-  function decide(action: "Recommendation rejected" | "Exception escalated") {
-    update(selected, (c) => ({
+
+  function decide(
+    action: "Recommendation rejected" | "Exception escalated",
+    targetId = selected,
+  ) {
+    update(targetId, (c) => ({
       ...c,
       status: action === "Recommendation rejected" ? "Rejected" : "Escalated",
       events: [
         ...c.events,
-        event(selected, action, "Human reviewer", {
+        event(targetId, action, "Human reviewer", {
           comment:
             comments || "Decision recorded from investigation workspace.",
         }),
       ],
     }));
+    const s = ref.current;
+    const active = s.trials.findLast(
+      (t) => !t.completedAt && t.invoiceId === targetId,
+    );
+    if (active) {
+      commit({
+        ...s,
+        trials: s.trials.map((t) =>
+          t.id === active.id
+            ? {
+                ...t,
+                escalated:
+                  t.escalated || action === "Exception escalated",
+                recommendationOutcome:
+                  action === "Exception escalated" ? "escalated" : "rejected",
+              }
+            : t,
+        ),
+      });
+    }
     setNotice(
       action === "Recommendation rejected"
         ? "Recommendation rejected. The original record is unchanged."
         : "Exception escalated for specialist review.",
     );
   }
+
   function apply() {
     try {
-      const s = approve(
-        ref.current,
-        invoice,
-        {
-          ...Object.fromEntries(
-            result?.investigation.corrections.map((c) => [c.field, c.value]) ||
-              [],
-          ),
-          ...changes,
-        },
-        comments,
-        verified,
-      );
+      const mergedChanges = {
+        ...Object.fromEntries(
+          result?.investigation.corrections.map((c) => [c.field, c.value]) ||
+            [],
+        ),
+        ...changes,
+      };
+      const edited =
+        result?.investigation.corrections.some(
+          (c) => mergedChanges[c.field] !== c.value,
+        ) ?? false;
+      const s = approve(ref.current, invoice, mergedChanges, comments, verified);
       const success = caseFor(s, selected).status === "Resolved";
       const t = s.trials.findLast(
-        (t) => !t.completedAt && t.invoiceId === selected,
+        (tr) => !tr.completedAt && tr.invoiceId === selected,
       );
-      if (t && success)
-        s.trials = s.trials.map((x) =>
-          x.id === t.id
-            ? {
-                ...x,
-                completedAt: new Date().toISOString(),
-                correct:
-                  evaluation.find((e) => e.invoiceId === selected)
-                    ?.expectedStatus === "ready_for_review",
-                assistance:
-                  x.assistance ||
-                  (x.variant === "A" && result?.mode !== "manual"),
-              }
-            : x,
-        );
+      if (t) {
+        s.trials = s.trials.map((x) => {
+          if (x.id !== t.id) return x;
+          if (success) {
+            return {
+              ...x,
+              completedAt: new Date().toISOString(),
+              completionStatus: "completed",
+              correct:
+                evaluation.find((e) => e.invoiceId === selected)
+                  ?.expectedStatus === "ready_for_review",
+              humanEdited: x.humanEdited || edited,
+              recommendationOutcome: edited ? "edited" : "accepted",
+              assistance:
+                x.assistance ||
+                (x.variant === "A" && result?.mode !== "manual"),
+            };
+          }
+          return {
+            ...x,
+            humanEdited: x.humanEdited || edited,
+            failedValidations: (x.failedValidations ?? 0) + 1,
+          };
+        });
+      }
       commit(s);
       setNotice(
         success
@@ -511,63 +849,305 @@ export default function Workspace() {
       setError((e as Error).message);
     }
   }
-  const filtered = invoices.filter(
-    (i) =>
-      `${i.id} ${i.customer} ${i.submitted.gstin}`
-        .toLowerCase()
-        .includes(query.toLowerCase()) &&
-      (category === "All" || i.category === category) &&
-      (owner === "All" || i.owner === owner) &&
-      (status === "All" || caseFor(session, i.id).status === status),
+
+  const matchesInboxTab = (i: Invoice, tabKey: InboxTab) => {
+    const st = caseFor(session, i.id).status;
+    if (tabKey === "ready") return st === "Ready for review";
+    if (tabKey === "missing_evidence")
+      return evidenceAvailability(i) !== "Complete";
+    if (tabKey === "high_priority")
+      return st !== "Resolved" && triage(i).priority === "High";
+    if (tabKey === "escalated")
+      return ["Escalated", "Needs escalation", "Awaiting evidence"].includes(st);
+    if (tabKey === "resolved") return st === "Resolved";
+    return true;
+  };
+
+  const filtered = sortInvoices(
+    invoices.filter((i) => {
+      const c = caseFor(session, i.id);
+      const info = triage(i);
+      return (
+        matchesInboxTab(i, inboxTab) &&
+        `${i.id} ${i.customer} ${i.submitted.gstin}`
+          .toLowerCase()
+          .includes(query.toLowerCase()) &&
+        (category === "All" || i.category === category) &&
+        (priorityFilter === "All" || info.priority === priorityFilter) &&
+        (evidenceFilter === "All" || info.evidenceStatus === evidenceFilter) &&
+        (owner === "All" || i.owner === owner) &&
+        (status === "All" || c.status === status)
+      );
+    }),
+    sort,
   );
-  const rows = (items: Invoice[]) => (
+
+  const activeFilterCount =
+    (inboxTab !== "all" ? 1 : 0) +
+    (query.trim() ? 1 : 0) +
+    (category !== "All" ? 1 : 0) +
+    (priorityFilter !== "All" ? 1 : 0) +
+    (evidenceFilter !== "All" ? 1 : 0) +
+    (owner !== "All" ? 1 : 0) +
+    (status !== "All" ? 1 : 0) +
+    (sort !== "default" ? 1 : 0);
+
+  const resetInboxFilters = () => {
+    setInboxTab("all");
+    setQuery("");
+    setCategory("All");
+    setPriorityFilter("All");
+    setEvidenceFilter("All");
+    setOwner("All");
+    setStatus("All");
+    setSort("default");
+    setPage(0);
+  };
+
+  const readyCases = Object.entries(session.cases).filter(
+    ([, c]) =>
+      c.status === "Ready for review" &&
+      Boolean(c.result?.investigation.corrections.length),
+  );
+  const auditedCount = Object.values(session.cases).filter(
+    (c) => c.events.length > 0,
+  ).length;
+  const highPriorityOpenCount = invoices.filter(
+    (i) =>
+      caseFor(session, i.id).status !== "Resolved" &&
+      triage(i).priority === "High",
+  ).length;
+  const nextAction = nextRecommendedAction(session, invoices);
+
+  const pageItems =
+    view === "inbox" ? filtered.slice(page * 8, page * 8 + 8) : [];
+
+  const rows = (items: Invoice[], showCheckboxes = false) => (
     <div className="table-scroll">
       <table>
         <thead>
           <tr>
+            {showCheckboxes && (
+              <th style={{ width: 38 }}>
+                <input
+                  type="checkbox"
+                  aria-label="Select all visible exceptions"
+                  checked={
+                    items.length > 0 &&
+                    items.every((i) => selectedIds.includes(i.id))
+                  }
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedIds((prev) => [
+                        ...new Set([...prev, ...items.map((i) => i.id)]),
+                      ]);
+                    } else {
+                      const pageSet = new Set(items.map((i) => i.id));
+                      setSelectedIds((prev) =>
+                        prev.filter((id) => !pageSet.has(id)),
+                      );
+                    }
+                  }}
+                />
+              </th>
+            )}
             <th>Invoice number / customer</th>
-            <th>Invoice amount</th>
+            <th
+              className="numeric"
+              aria-sort={
+                view === "inbox" && sort === "amount" ? "descending" : undefined
+              }
+            >
+              {view === "inbox" ? (
+                <button
+                  type="button"
+                  className={`th-sort ${sort === "amount" ? "active" : ""}`}
+                  onClick={() => {
+                    setSort(sort === "amount" ? "default" : "amount");
+                    setPage(0);
+                  }}
+                >
+                  Invoice amount
+                  {sort === "amount" ? (
+                    <ArrowDown size={13} strokeWidth={2} />
+                  ) : (
+                    <ArrowUpDown size={13} strokeWidth={1.85} />
+                  )}
+                </button>
+              ) : (
+                "Invoice amount"
+              )}
+            </th>
             <th>Exception category</th>
+            <th
+              aria-sort={
+                view === "inbox"
+                  ? sort === "oldest"
+                    ? "descending"
+                    : sort === "newest"
+                      ? "ascending"
+                      : undefined
+                  : undefined
+              }
+            >
+              {view === "inbox" ? (
+                <button
+                  type="button"
+                  className={`th-sort ${["priority", "oldest", "newest"].includes(sort) ? "active" : ""}`}
+                  onClick={() => {
+                    setSort(
+                      sort === "default"
+                        ? "priority"
+                        : sort === "priority"
+                          ? "oldest"
+                          : sort === "oldest"
+                            ? "newest"
+                            : "default",
+                    );
+                    setPage(0);
+                  }}
+                >
+                  Age / priority
+                  {sort === "newest" ? (
+                    <ArrowUp size={13} strokeWidth={2} />
+                  ) : sort === "oldest" ? (
+                    <ArrowDown size={13} strokeWidth={2} />
+                  ) : (
+                    <ArrowUpDown size={13} strokeWidth={1.85} />
+                  )}
+                </button>
+              ) : (
+                "Age / priority"
+              )}
+            </th>
+            {view === "inbox" && <th>Evidence</th>}
             <th>Resolution status</th>
             <th>Owner</th>
-            <th>
-              <span className="sr-only">Action</span>
+            <th className="actions-col">
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {items.map((i) => (
-            <tr key={i.id}>
-              <td>
-                <button
-                  className="text-link strong"
-                  onClick={() => go("investigation", i.id)}
-                >
-                  {i.id}
-                </button>
-                <small>{i.customer}</small>
-              </td>
-              <td className="numeric">{money(i.amountPaise)}</td>
-              <td>{i.category}</td>
-              <td>
-                <Status value={caseFor(session, i.id).status} />
-              </td>
-              <td>{i.owner}</td>
-              <td>
-                <button
-                  className="text-link"
-                  onClick={() => go("investigation", i.id)}
-                >
-                  Investigate <ArrowRight size={14} />
-                </button>
-              </td>
-            </tr>
-          ))}
+          {items.map((i) => {
+            const c = caseFor(session, i.id);
+            const info = triage(i);
+            const canReview =
+              c.status === "Ready for review" &&
+              Boolean(c.result?.investigation.corrections.length);
+            return (
+              <tr
+                key={i.id}
+                className={i.id === selected ? "selected-row" : undefined}
+              >
+                {showCheckboxes && (
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${i.id}`}
+                      checked={selectedIds.includes(i.id)}
+                      onChange={(e) => {
+                        setSelectedIds((prev) =>
+                          e.target.checked
+                            ? [...new Set([...prev, i.id])]
+                            : prev.filter((id) => id !== i.id),
+                        );
+                      }}
+                    />
+                  </td>
+                )}
+                <td>
+                  <button
+                    className="text-link invoice-id-link"
+                    onClick={() => go("investigation", i.id)}
+                  >
+                    {i.id}
+                  </button>
+                  <small>{i.customer}</small>
+                </td>
+                <td className="numeric strong">{money(i.amountPaise)}</td>
+                <td>
+                  {i.category}
+                  {view === "overview" && <small>{info.reason}</small>}
+                </td>
+                <td>
+                  <div className="row wrap" style={{ gap: 6 }}>
+                    <span>{info.ageHours}h</span>
+                    <PriorityBadge
+                      priority={info.priority}
+                      reason={info.reason}
+                    />
+                  </div>
+                </td>
+                {view === "inbox" && (
+                  <td>
+                    <span
+                      className={
+                        info.evidenceStatus === "Complete"
+                          ? "muted"
+                          : "warning strong"
+                      }
+                    >
+                      {info.evidenceStatus}
+                    </span>
+                  </td>
+                )}
+                <td>
+                  <Status value={c.status} />
+                </td>
+                <td>{i.owner}</td>
+                <td className="actions-col">
+                  <div className="table-actions">
+                    <button
+                      className="table-action action-primary"
+                      onClick={() => go("investigation", i.id)}
+                    >
+                      <FileSearch size={16} strokeWidth={1.85} />
+                      Investigate
+                    </button>
+                    {canReview && (
+                      <button
+                        className="table-action"
+                        onClick={() => openReview(i.id)}
+                      >
+                        <ClipboardCheck size={16} strokeWidth={1.85} />
+                        Review
+                      </button>
+                    )}
+                    {c.events.length > 0 && (
+                      <button
+                        className="table-action action-icon"
+                        aria-label={`View audit for ${i.id}`}
+                        title="View audit history"
+                        onClick={() => setAudit(i.id)}
+                      >
+                        <Eye size={16} strokeWidth={1.85} />
+                      </button>
+                    )}
+                    {view === "inbox" &&
+                      ["Open", "Needs escalation", "Awaiting evidence"].includes(
+                        c.status,
+                      ) && (
+                        <button
+                          className="table-action action-icon"
+                          aria-label={`Escalate ${i.id}`}
+                          title="Escalate for specialist review"
+                          onClick={() => decide("Exception escalated", i.id)}
+                        >
+                          <AlertTriangle size={16} strokeWidth={1.85} />
+                        </button>
+                      )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       {!items.length && <Empty>No exceptions match these filters.</Empty>}
     </div>
   );
+
   const title =
     view === "overview"
       ? "E-invoice exceptions"
@@ -582,12 +1162,29 @@ export default function Workspace() {
               : view === "review"
                 ? "Review proposed correction"
                 : "Invoice investigation";
+
   const closeDialog = () => {
-    setSource(null);
+    setAbout(false);
     setAudit(null);
     setReset(false);
   };
+
   if (!loaded) return <div className="boot">Loading exception workspace…</div>;
+
+  const insights = scenarioInsights(
+    invoice,
+    current.draft || invoice.submitted,
+  );
+  const mismatchCount = fields
+    .filter((f) => f !== "documentReference")
+    .filter(
+      (f) =>
+        invoice.submitted[f] !==
+        (f === "totalPaise"
+          ? String(invoice.taxablePaise + invoice.cgstPaise + invoice.sgstPaise)
+          : invoice.masters[0]?.values[f]),
+    ).length;
+
   return (
     <div className="app" onClickCapture={trackAction}>
       <a className="skip-link" href="#main">
@@ -596,7 +1193,7 @@ export default function Workspace() {
       <aside className={`sidebar ${menu ? "open" : ""}`}>
         <div className="brand">
           <span className="brand-mark">
-            <FileCheck2 size={20} />
+            <FileCheck2 size={20} strokeWidth={1.85} />
           </span>
           <div>
             <strong>autoTax</strong>
@@ -621,7 +1218,9 @@ export default function Workspace() {
                 }
                 onClick={() => go(n.id)}
               >
-                <n.icon size={17} />
+                <span className={`nav-icon nav-icon-${n.id}`}>
+                  <n.icon size={18} strokeWidth={1.85} />
+                </span>
                 {n.label}
                 {n.id === "inbox" && (
                   <span className="count">
@@ -633,10 +1232,10 @@ export default function Workspace() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <ShieldCheck size={17} />
+          <ShieldCheck size={18} strokeWidth={1.85} />
           <p>
             Human decisions. Traceable actions.
-            <small>Concept prototype · Synthetic data</small>
+            <small>Independent concept prototype · Synthetic data</small>
           </p>
         </div>
       </aside>
@@ -649,11 +1248,12 @@ export default function Workspace() {
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
-              <Menu size={19} />
+              <Menu size={19} strokeWidth={1.85} />
             </button>
             <span className="organization">
               Fable Enterprises <span className="muted">/</span>{" "}
               <span className="muted">Demo workspace</span>
+              <span className="proto-chip">Concept prototype</span>
             </span>
           </div>
           <div className="row">
@@ -662,7 +1262,7 @@ export default function Workspace() {
               {mode === "demo" ? "Demo environment" : "Live AI selected"}
             </span>
             <button className="text-link reset" onClick={() => setReset(true)}>
-              <RotateCcw size={14} />
+              <RotateCcw size={15} strokeWidth={1.85} />
               Reset demo
             </button>
             <span className="avatar" title="Demo reviewer">
@@ -691,19 +1291,26 @@ export default function Workspace() {
           </div>
           {activeTrial && (
             <div className="banner">
-              Testing task {activeTrial.variant}:{" "}
-              {activeTrial.variant === "A"
-                ? "manual investigation"
-                : "assisted investigation"}{" "}
-              · {activeTrial.invoiceId}{" "}
-              <button className="text-link" onClick={() => go("testing")}>
-                View task
-              </button>
+              <FlaskConical size={16} strokeWidth={1.85} />
+              <div>
+                <strong>
+                  Research task ({activeTrial.participantId || "Participant"} ·
+                  Variant {activeTrial.variant})
+                </strong>{" "}
+                —{" "}
+                {activeTrial.variant === "A"
+                  ? "Manual investigation"
+                  : "Assisted investigation"}{" "}
+                · <span className="mono">{activeTrial.invoiceId}</span>{" "}
+                <button className="text-link" onClick={() => go("testing")}>
+                  Return to research session
+                </button>
+              </div>
             </div>
           )}
           {error && (
             <div role="alert" className="banner danger">
-              <AlertCircle size={17} />
+              <AlertCircle size={17} strokeWidth={1.85} />
               <div>
                 {error}
                 <p>
@@ -715,7 +1322,7 @@ export default function Workspace() {
           )}
           {notice && (
             <div role="status" className="banner">
-              <CheckCircle2 size={17} />
+              <CheckCircle2 size={17} strokeWidth={1.85} />
               {notice}
             </div>
           )}
@@ -725,22 +1332,32 @@ export default function Workspace() {
                 <h1>{title}</h1>
                 <p>
                   {view === "overview"
-                    ? "Triage, investigate, and resolve blocked e-invoices across your organization."
+                    ? "Prioritize, investigate, and resolve blocked e-invoices with traceable human sign-off."
                     : view === "inbox"
-                      ? "Review failed e-invoices and prioritize evidence-backed resolutions."
+                      ? "Triage failed e-invoices by deterministic age, value, priority, and evidence availability."
                       : view === "analytics"
-                        ? "Operational outcomes from your local session, with transparent measurement."
+                        ? "Operational metrics, usability research findings, and proposed pilot targets."
                         : view === "history"
-                          ? "A traceable record of investigations, human decisions, and validation outcomes."
-                          : "Compare manual and assisted workflows using comparable synthetic tasks."}
+                          ? "Chronological audit trail of investigations, human edits, approvals, and validations."
+                          : "Supervised usability research session, participant feedback, and aggregated reporting."}
                 </p>
               </div>
               {view === "overview" ? (
-                <button className="primary" onClick={() => go("inbox")}>
-                  Open exception inbox <ArrowRight size={16} />
-                </button>
+                <div className="actions">
+                  {session.guide?.dismissed && !inResearchMode && (
+                    <button className="secondary" onClick={startGuide}>
+                      <Play size={15} strokeWidth={1.85} />
+                      Replay guided demo
+                    </button>
+                  )}
+                  <button className="primary" onClick={() => go("inbox")}>
+                    Open exception inbox{" "}
+                    <ArrowRight size={16} strokeWidth={1.85} />
+                  </button>
+                </div>
               ) : view === "history" ? (
                 <button
+                  className="secondary"
                   onClick={() =>
                     download(
                       "taxresolve-audit.json",
@@ -748,25 +1365,30 @@ export default function Workspace() {
                     )
                   }
                 >
-                  <Download size={15} />
+                  <Download size={16} strokeWidth={1.85} />
                   Export audit log
                 </button>
               ) : view === "inbox" ? (
                 <button
+                  className="secondary"
                   onClick={() => {
                     const csv = [
-                      "Invoice,Customer,Amount INR,Category,Status",
-                      ...filtered.map((i) =>
-                        [
+                      "Invoice,Customer,Amount INR,Category,Priority,AgeHours,Evidence,Status",
+                      ...filtered.map((i) => {
+                        const info = triage(i);
+                        return [
                           i.id,
                           i.customer,
                           i.amountPaise / 100,
                           i.category,
+                          info.priority,
+                          info.ageHours,
+                          info.evidenceStatus,
                           caseFor(session, i.id).status,
                         ]
                           .map((v) => `"${String(v).replaceAll('"', '""')}"`)
-                          .join(","),
-                      ),
+                          .join(",");
+                      }),
                     ].join("\r\n");
                     const a = document.createElement("a"),
                       url = URL.createObjectURL(
@@ -778,57 +1400,180 @@ export default function Workspace() {
                     setTimeout(() => URL.revokeObjectURL(url), 1000);
                   }}
                 >
-                  <Download size={15} />
+                  <Download size={16} strokeWidth={1.85} />
                   Export CSV
                 </button>
               ) : (
-                <span className="label">Local session · Synthetic records</span>
+                <span className="label label-neutral">
+                  Local session · Synthetic records
+                </span>
               )}
             </div>
           )}
+
           {view === "overview" && (
             <>
+              {!session.guide?.dismissed && !inResearchMode && (
+                <GuidedOverview
+                  start={startGuide}
+                  dismiss={() =>
+                    commit({ ...ref.current, guide: { dismissed: true } })
+                  }
+                />
+              )}
               <section className="stats">
                 <Stat
                   label="Open exceptions"
                   value={invoices.length - stats.resolved}
-                  hint="Synthetic invoice queue"
+                  hint="Unresolved synthetic queue"
                 />
                 <Stat
-                  label="Awaiting review"
-                  value={
-                    Object.values(session.cases).filter(
-                      (c) => c.status === "Ready for review",
-                    ).length
-                  }
-                  hint="Findings ready for sign-off"
+                  label="High-priority exceptions"
+                  value={highPriorityOpenCount}
+                  hint="Age ≥ 48h, value ≥ ₹2L, or conflict"
+                />
+                <Stat
+                  label="Awaiting human review"
+                  value={readyCases.length}
+                  hint="Proposals ready for verification"
                 />
                 <Stat
                   label="Resolved this session"
                   value={stats.resolved}
-                  hint="Simulated revalidation passed"
-                />
-                <Stat
-                  label="Median resolution time"
-                  value={duration(stats.medianMs)}
-                  hint="From local session events"
+                  hint={`Median time: ${duration(stats.medianMs)}`}
                 />
               </section>
+
+              <section className="next-action-bar" aria-label="Recommended next action">
+                <div>
+                  <span className="label">Recommended next action</span>
+                  <h3>{nextAction.title}</h3>
+                  <p>{nextAction.detail}</p>
+                </div>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    if (nextAction.kind === "review" && nextAction.invoice) {
+                      openReview(nextAction.invoice.id);
+                    } else if (
+                      nextAction.kind === "investigate" &&
+                      nextAction.invoice
+                    ) {
+                      go("investigation", nextAction.invoice.id);
+                    } else {
+                      go("history");
+                    }
+                  }}
+                >
+                  {nextAction.cta} <ArrowRight size={15} strokeWidth={1.85} />
+                </button>
+              </section>
+
+              <section
+                className="shortcuts-grid"
+                aria-label="Operational shortcuts"
+              >
+                <button
+                  className="shortcut-tile"
+                  onClick={() => go("inbox")}
+                >
+                  <span className="shortcut-icon shortcut-icon-inbox">
+                    <FileSearch size={22} strokeWidth={1.85} />
+                  </span>
+                  <span className="shortcut-copy">
+                    <strong>Investigate exceptions</strong>
+                    <small>
+                      {invoices.length - stats.resolved} open in queue
+                    </small>
+                  </span>
+                  <ArrowRight
+                    size={16}
+                    strokeWidth={1.85}
+                    className="shortcut-arrow"
+                  />
+                </button>
+                <button
+                  className="shortcut-tile"
+                  onClick={() => {
+                    if (readyCases.length > 0) {
+                      openReview(readyCases[0][0]);
+                    } else {
+                      go("inbox");
+                      setNotice(
+                        "No corrections are awaiting review yet. Select an exception to investigate.",
+                      );
+                    }
+                  }}
+                >
+                  <span className="shortcut-icon shortcut-icon-review">
+                    <ClipboardCheck size={22} strokeWidth={1.85} />
+                  </span>
+                  <span className="shortcut-copy">
+                    <strong>Review pending corrections</strong>
+                    <small>{readyCases.length} ready for sign-off</small>
+                  </span>
+                  <ArrowRight
+                    size={16}
+                    strokeWidth={1.85}
+                    className="shortcut-arrow"
+                  />
+                </button>
+                <button
+                  className="shortcut-tile"
+                  onClick={() => go("history")}
+                >
+                  <span className="shortcut-icon shortcut-icon-history">
+                    <History size={22} strokeWidth={1.85} />
+                  </span>
+                  <span className="shortcut-copy">
+                    <strong>View resolution history</strong>
+                    <small>{auditedCount} cases logged</small>
+                  </span>
+                  <ArrowRight
+                    size={16}
+                    strokeWidth={1.85}
+                    className="shortcut-arrow"
+                  />
+                </button>
+                <button
+                  className="shortcut-tile"
+                  onClick={() => go("testing")}
+                >
+                  <span className="shortcut-icon shortcut-icon-testing">
+                    <FlaskConical size={22} strokeWidth={1.85} />
+                  </span>
+                  <span className="shortcut-copy">
+                    <strong>Start user testing</strong>
+                    <small>{session.trials.length} / 4 tasks recorded</small>
+                  </span>
+                  <ArrowRight
+                    size={16}
+                    strokeWidth={1.85}
+                    className="shortcut-arrow"
+                  />
+                </button>
+              </section>
+
               <Panel
-                title="Needs your attention"
-                subtitle="Blocked invoices, prioritized for investigation"
+                title="Prioritized exception worklist"
+                subtitle="Deterministic triage by age (≥ 48h), value (≥ ₹2,00,000), and record conflicts — no AI risk scores"
                 action={
                   <button className="text-link" onClick={() => go("inbox")}>
-                    View all exceptions <ArrowRight size={14} />
+                    View all exceptions{" "}
+                    <ArrowRight size={14} strokeWidth={1.85} />
                   </button>
                 }
               >
                 {rows(
-                  invoices
-                    .filter((i) => caseFor(session, i.id).status !== "Resolved")
-                    .slice(0, 5),
+                  sortInvoices(
+                    invoices.filter(
+                      (i) => caseFor(session, i.id).status !== "Resolved",
+                    ),
+                    "priority",
+                  ).slice(0, 5),
                 )}
               </Panel>
+
               <div className="two-columns">
                 <Panel
                   title="Session activity"
@@ -838,36 +1583,55 @@ export default function Workspace() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={[
-                          { name: "Investigated", count: stats.completed },
-                          { name: "Reviewed", count: stats.reviewed },
-                          { name: "Resolved", count: stats.resolved },
+                          {
+                            name: "Investigated",
+                            count: stats.completed,
+                            fill: "#498BE6",
+                          },
+                          {
+                            name: "Reviewed",
+                            count: stats.reviewed,
+                            fill: "#1890FF",
+                          },
+                          {
+                            name: "Resolved",
+                            count: stats.resolved,
+                            fill: "#1B2883",
+                          },
                         ]}
                       >
-                        <CartesianGrid vertical={false} stroke="#e2e8f0" />
+                        <CartesianGrid vertical={false} stroke="#E2E6ED" />
                         <XAxis
                           dataKey="name"
                           tickLine={false}
                           axisLine={false}
+                          tick={{ fill: "#667085", fontSize: 12 }}
                         />
                         <YAxis
                           allowDecimals={false}
                           tickLine={false}
                           axisLine={false}
+                          tick={{ fill: "#667085", fontSize: 12 }}
                         />
                         <Tooltip />
                         <Bar
                           dataKey="count"
-                          fill="#087EAA"
-                          maxBarSize={42}
-                          radius={[3, 3, 0, 0]}
-                        />
+                          maxBarSize={44}
+                          radius={[4, 4, 0, 0]}
+                        >
+                          {["#498BE6", "#1890FF", "#1B2883"].map(
+                            (fill, idx) => (
+                              <Cell key={idx} fill={fill} />
+                            ),
+                          )}
+                        </Bar>
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </Panel>
                 <Panel
-                  title="Exception breakdown"
-                  subtitle="Open synthetic queue by root cause"
+                  title="Exception category distribution"
+                  subtitle="Open synthetic queue by root cause · click to filter inbox"
                 >
                   <div className="panel-body breakdown">
                     {categories.map((cat) => {
@@ -880,6 +1644,7 @@ export default function Workspace() {
                         <button
                           key={cat}
                           onClick={() => {
+                            setInboxTab("all");
                             setCategory(cat);
                             setPage(0);
                             go("inbox");
@@ -900,9 +1665,57 @@ export default function Workspace() {
               </div>
             </>
           )}
+
           {view === "inbox" && (
             <>
+              <div
+                className="inbox-views"
+                role="tablist"
+                aria-label="Exception views"
+              >
+                {(
+                  [
+                    ["all", "All exceptions"],
+                    ["ready", "Ready for review"],
+                    ["missing_evidence", "Missing evidence"],
+                    ["high_priority", "High priority"],
+                    ["escalated", "Escalated"],
+                    ["resolved", "Resolved"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    role="tab"
+                    aria-selected={inboxTab === key}
+                    className={inboxTab === key ? "active" : ""}
+                    onClick={() => {
+                      setInboxTab(key);
+                      setPage(0);
+                    }}
+                  >
+                    {label}
+                    <span className="tab-count">
+                      {invoices.filter((i) => matchesInboxTab(i, key)).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
               <section className="filters" aria-label="Filter exceptions">
+                <select
+                  aria-label="Sort exceptions"
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value as SortOrder);
+                    setPage(0);
+                  }}
+                >
+                  <option value="default">Sort: Queue order</option>
+                  <option value="priority">Priority, then oldest</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="newest">Newest first</option>
+                  <option value="amount">Highest amount first</option>
+                </select>
                 <label className="search">
                   <Search size={16} />
                   <input
@@ -927,6 +1740,32 @@ export default function Workspace() {
                   {categories.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
+                </select>
+                <select
+                  aria-label="Priority"
+                  value={priorityFilter}
+                  onChange={(e) => {
+                    setPriorityFilter(e.target.value);
+                    setPage(0);
+                  }}
+                >
+                  <option value="All">Priority: All</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Standard">Standard</option>
+                </select>
+                <select
+                  aria-label="Evidence availability"
+                  value={evidenceFilter}
+                  onChange={(e) => {
+                    setEvidenceFilter(e.target.value);
+                    setPage(0);
+                  }}
+                >
+                  <option value="All">Evidence: All</option>
+                  <option value="Complete">Complete</option>
+                  <option value="Conflicting">Conflicting</option>
+                  <option value="Missing master">Missing master</option>
                 </select>
                 <select
                   aria-label="Owner"
@@ -957,6 +1796,7 @@ export default function Workspace() {
                     "Escalated",
                     "Rejected",
                     "Needs escalation",
+                    "Awaiting evidence",
                     "Validation failed",
                     "Service unavailable",
                     "Manual investigation",
@@ -964,9 +1804,46 @@ export default function Workspace() {
                     <option key={s}>{s}</option>
                   ))}
                 </select>
+                {activeFilterCount > 0 && (
+                  <button
+                    className="secondary"
+                    onClick={resetInboxFilters}
+                  >
+                    <RotateCcw size={14} strokeWidth={1.85} />
+                    Reset filters ({activeFilterCount})
+                  </button>
+                )}
               </section>
+
+              {selectedIds.length > 0 && (
+                <div className="batch-bar" role="region" aria-label="Batch selection actions">
+                  <div className="row wrap">
+                    <span className="strong">
+                      {selectedIds.length} selected
+                    </span>
+                    <button
+                      className="primary"
+                      onClick={batchInvestigateSelected}
+                    >
+                      <FileSearch size={15} strokeWidth={1.85} />
+                      Investigate selected (demo)
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => setSelectedIds([])}
+                    >
+                      Clear selection
+                    </button>
+                  </div>
+                  <small>
+                    Human approval is required individually per invoice (bulk
+                    approval disabled).
+                  </small>
+                </div>
+              )}
+
               <section className="panel">
-                {rows(filtered.slice(page * 8, page * 8 + 8))}
+                {rows(pageItems, true)}
                 <div className="pagination">
                   <small>
                     {filtered.length
@@ -994,11 +1871,28 @@ export default function Workspace() {
               </section>
             </>
           )}
+
           {view === "investigation" && (
             <>
+              {session.guide?.invoiceId &&
+                !session.guide.dismissed &&
+                !inResearchMode && (
+                  <GuideSteps
+                    state={current}
+                    isSelected={selected === session.guide.invoiceId}
+                    onResume={() =>
+                      go("investigation", session.guide!.invoiceId)
+                    }
+                    onOpenAudit={() => setAudit(selected)}
+                    onExit={() =>
+                      commit({ ...ref.current, guide: { dismissed: true } })
+                    }
+                  />
+                )}
+              <WorkflowIndicator state={current} />
               <div className="queue-nav">
                 <button className="text-link" onClick={() => go("inbox")}>
-                  <Inbox size={15} />
+                  <Inbox size={15} strokeWidth={1.85} />
                   Back to exception inbox
                 </button>
                 <div className="row">
@@ -1050,14 +1944,28 @@ export default function Workspace() {
                   <small>Exception category</small>
                   <strong>{invoice.category}</strong>
                 </div>
+                <div>
+                  <small>Priority</small>
+                  <PriorityBadge
+                    priority={triage(invoice).priority}
+                    reason={triage(invoice).reason}
+                  />
+                </div>
                 <Status value={current.status} />
               </section>
+
               <div className="investigation-grid">
                 <div className="stack">
                   <Panel
                     title="Evidence comparison"
-                    subtitle="Submitted fields against available source records"
-                    action={<span className="label">Read-only original</span>}
+                    subtitle="Verified facts from synthetic records · deterministic field comparison"
+                    action={
+                      <span className="label label-neutral">
+                        {mismatchCount
+                          ? `${mismatchCount} field mismatch${mismatchCount > 1 ? "es" : ""}`
+                          : "Read-only original"}
+                      </span>
+                    }
                   >
                     <div className="table-scroll">
                       <table className="comparison">
@@ -1071,46 +1979,72 @@ export default function Workspace() {
                         <tbody>
                           {fields
                             .filter((f) => f !== "documentReference")
-                            .map((f) => (
-                              <tr
-                                key={f}
-                                className={
-                                  invoice.submitted[f] !==
-                                  invoice.masters[0]?.values[f]
-                                    ? "mismatch"
-                                    : ""
-                                }
-                              >
-                                <td>
-                                  {f === "totalPaise"
-                                    ? "Invoice total (INR)"
-                                    : fieldLabel[f]}
-                                </td>
-                                <td
-                                  className={
-                                    ["gstin", "classification"].includes(f)
-                                      ? "mono"
-                                      : ""
-                                  }
+                            .map((f) => {
+                              const expectedRef =
+                                invoice.masters.length > 1
+                                  ? null
+                                  : f === "totalPaise"
+                                    ? String(
+                                        invoice.taxablePaise +
+                                          invoice.cgstPaise +
+                                          invoice.sgstPaise,
+                                      )
+                                    : invoice.masters[0]?.values[f];
+                              const differs =
+                                invoice.masters.length > 1 ||
+                                invoice.submitted[f] !== expectedRef;
+                              const label =
+                                f === "totalPaise"
+                                  ? "Invoice total (INR)"
+                                  : fieldLabel[f];
+                              return (
+                                <tr
+                                  key={f}
+                                  className={differs ? "mismatch" : ""}
                                 >
-                                  {f === "totalPaise"
-                                    ? money(Number(invoice.submitted[f]))
-                                    : invoice.submitted[f] || "Missing"}
-                                </td>
-                                <td className={f === "gstin" ? "mono" : ""}>
-                                  {invoice.masters.length > 1
-                                    ? "Conflicting records"
-                                    : f === "totalPaise"
-                                      ? money(
-                                          invoice.taxablePaise +
-                                            invoice.cgstPaise +
-                                            invoice.sgstPaise,
-                                        )
-                                      : invoice.masters[0]?.values[f] ||
-                                        "Unavailable"}
-                                </td>
-                              </tr>
-                            ))}
+                                  <td>
+                                    <span className="row" style={{ gap: 5 }}>
+                                      {label}
+                                      <TermHelp
+                                        term={
+                                          f === "gstin"
+                                            ? "GSTIN"
+                                            : label
+                                        }
+                                      />
+                                    </span>
+                                  </td>
+                                  <td
+                                    className={
+                                      ["gstin", "classification"].includes(f)
+                                        ? "mono"
+                                        : ""
+                                    }
+                                  >
+                                    {f === "totalPaise"
+                                      ? money(Number(invoice.submitted[f]))
+                                      : invoice.submitted[f] || "Missing"}
+                                    {differs && (
+                                      <small className="danger-text strong">
+                                        Differs from reference
+                                      </small>
+                                    )}
+                                  </td>
+                                  <td className={f === "gstin" ? "mono" : ""}>
+                                    {invoice.masters.length > 1
+                                      ? "Conflicting records"
+                                      : f === "totalPaise"
+                                        ? money(
+                                            invoice.taxablePaise +
+                                              invoice.cgstPaise +
+                                              invoice.sgstPaise,
+                                          )
+                                        : invoice.masters[0]?.values[f] ||
+                                          "Unavailable"}
+                                  </td>
+                                </tr>
+                              );
+                            })}
                         </tbody>
                       </table>
                     </div>
@@ -1158,8 +2092,13 @@ export default function Workspace() {
                               <dd>{money(invoice.sgstPaise)}</dd>
                             </div>
                             <div>
-                              <dt>Document reference</dt>
-                              <dd>{invoice.submitted.documentReference}</dd>
+                              <dt>
+                                Document reference{" "}
+                                <TermHelp term="Document reference" />
+                              </dt>
+                              <dd className="mono">
+                                {invoice.submitted.documentReference}
+                              </dd>
                             </div>
                           </dl>
                         </>
@@ -1178,8 +2117,8 @@ export default function Workspace() {
                           ))
                         ) : (
                           <Empty>
-                            No customer master is available. Escalate for
-                            supporting evidence.
+                            No customer master is available. Request additional
+                            evidence or escalate.
                           </Empty>
                         )
                       ) : (
@@ -1196,51 +2135,63 @@ export default function Workspace() {
                             )}
                           </pre>
                           <small>
-                            Simulated business rule. Not a government validation
-                            response.
+                            Simulated business validation rule. Not a government
+                            NIC/IRP validation response.
                           </small>
                         </>
                       )}
                     </div>
                   </Panel>
+
                   <Panel
-                    title="Deterministic validation"
-                    subtitle="Simulated rules · monetary calculations use integer paise"
+                    title="Deterministically verified facts & validation"
+                    subtitle="Simulated business rules · monetary calculations use integer paise"
                   >
-                    <div className="panel-body finding-list">
-                      {validate(
-                        invoice,
-                        current.draft || invoice.submitted,
-                      ).map((f, i) => (
-                        <div key={i}>
-                          <AlertCircle size={15} />
-                          <p>{f.message}</p>
-                        </div>
-                      ))}
-                      {validate(invoice, current.draft || invoice.submitted)
-                        .length === 0 && (
-                        <p className="success">
-                          All simulated checks passed on the local draft.
-                        </p>
-                      )}
+                    <div className="panel-body">
+                      <ul className="fact-list">
+                        {insights.verifiedFacts.map((fact) => (
+                          <li key={fact}>{fact}</li>
+                        ))}
+                      </ul>
+                      <div className="finding-list" style={{ marginTop: 12 }}>
+                        {validate(
+                          invoice,
+                          current.draft || invoice.submitted,
+                        ).map((f, i) => (
+                          <div key={i}>
+                            <AlertCircle size={16} strokeWidth={1.85} />
+                            <p>{f.message}</p>
+                          </div>
+                        ))}
+                        {validate(invoice, current.draft || invoice.submitted)
+                          .length === 0 && (
+                          <p className="success">
+                            <CheckCircle2 size={16} strokeWidth={1.85} />
+                            All simulated checks passed on the local draft.
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </Panel>
                 </div>
+
                 <Panel
                   title="Investigation findings"
                   action={
-                    <span className="label">
+                    <span className="label label-neutral">
                       {result?.mode === "live"
-                        ? "Live AI"
+                        ? "Live AI (unverified)"
                         : result?.mode === "manual"
-                          ? "Manual"
-                          : "Demo"}
+                          ? "Manual proposal"
+                          : result
+                            ? "Simulated demo"
+                            : "Ready to investigate"}
                     </span>
                   }
                 >
                   {busy ? (
                     <div role="status" className="panel-body progress">
-                      <Clock3 size={24} />
+                      <Clock3 size={24} strokeWidth={1.85} />
                       <h3>Investigating {invoice.id}</h3>
                       <p>
                         Reading synthetic records and deterministic findings.
@@ -1256,7 +2207,11 @@ export default function Workspace() {
                       <div className="panel-body">
                         <Status value={current.status} />
                         <h3 className="section-title">
-                          Identified discrepancy
+                          {result.mode === "live"
+                            ? "AI interpretation (requires verification)"
+                            : result.mode === "manual"
+                              ? "Reviewer interpretation"
+                              : "Simulated interpretation"}
                         </h3>
                         <p>{result.investigation.summary}</p>
                         {result.investigation.discrepancies.map((d, i) => (
@@ -1282,22 +2237,38 @@ export default function Workspace() {
                               <ArrowRight size={14} />
                               <strong>{c.value}</strong>
                             </div>
+                            {insights.fieldExplanations[c.field] && (
+                              <small style={{ display: "block", marginTop: 6 }}>
+                                Why recommended:{" "}
+                                {insights.fieldExplanations[c.field]}
+                              </small>
+                            )}
                           </div>
                         ))}
                       </div>
                       <div className="panel-body bordered">
-                        <h3>Verification & limitations</h3>
+                        <h3>
+                          Missing evidence, assumptions & verification
+                        </h3>
+                        {insights.missingOrConflicting.map((m) => (
+                          <p className="check-line warning" key={m}>
+                            <AlertTriangle size={14} strokeWidth={1.85} />
+                            {m}
+                          </p>
+                        ))}
                         {[
                           ...result.investigation.verificationRequirements,
                           ...result.investigation.limitations,
+                          ...insights.unverifiedAssumptions,
                         ].map((t) => (
                           <p className="check-line" key={t}>
-                            <ShieldCheck size={14} />
+                            <HelpCircle size={14} strokeWidth={1.85} />
                             {t}
                           </p>
                         ))}
                         {result.investigation.escalationReason && (
-                          <p className="warning">
+                          <p className="warning" style={{ marginTop: 8 }}>
+                            Abstention reason:{" "}
                             {result.investigation.escalationReason}
                           </p>
                         )}
@@ -1317,15 +2288,26 @@ export default function Workspace() {
                         {current.status === "Ready for review" &&
                           result.investigation.corrections.length > 0 && (
                             <button className="primary wide" onClick={review}>
-                              Review correction <ArrowRight size={15} />
+                              <ClipboardCheck size={16} strokeWidth={1.85} />
+                              Review correction{" "}
+                              <ArrowRight size={15} strokeWidth={1.85} />
                             </button>
                           )}
                         {current.status !== "Resolved" && (
                           <>
                             <button
+                              className="secondary"
                               onClick={() => decide("Exception escalated")}
                             >
+                              <AlertTriangle size={16} strokeWidth={1.85} />
                               Escalate
+                            </button>
+                            <button
+                              onClick={() =>
+                                setRequestEvidenceOpen((v) => !v)
+                              }
+                            >
+                              Request additional evidence
                             </button>
                             <button
                               onClick={() => decide("Recommendation rejected")}
@@ -1338,14 +2320,45 @@ export default function Workspace() {
                           className="text-link"
                           onClick={() => setAudit(selected)}
                         >
+                          <Eye size={16} strokeWidth={1.85} />
                           View audit history
                         </button>
                       </div>
+                      {requestEvidenceOpen && current.status !== "Resolved" && (
+                        <div className="panel-body bordered">
+                          <label>
+                            Additional evidence requested
+                            <input
+                              value={evidenceRequestNote}
+                              onChange={(e) =>
+                                setEvidenceRequestNote(e.target.value)
+                              }
+                              placeholder="Specify which registration or invoice record is needed…"
+                              maxLength={240}
+                            />
+                          </label>
+                          <div className="actions">
+                            <button
+                              className="primary"
+                              onClick={() =>
+                                requestEvidence(evidenceRequestNote)
+                              }
+                            >
+                              Record evidence request
+                            </button>
+                            <button
+                              onClick={() => setRequestEvidenceOpen(false)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </>
                   ) : (
                     <div className="panel-body">
                       <div className="investigation-intro">
-                        <FileCheck2 size={30} />
+                        <FileCheck2 size={30} strokeWidth={1.85} />
                         <h3>Start with the evidence</h3>
                         <p>
                           Compare the submitted invoice, source records, and
@@ -1374,12 +2387,15 @@ export default function Workspace() {
                         disabled={activeTrial?.variant === "A"}
                         onClick={investigate}
                       >
-                        Investigate exception <ArrowRight size={15} />
+                        Investigate exception{" "}
+                        <ArrowRight size={15} strokeWidth={1.85} />
                       </button>
                       <p className="muted small">
-                        {mode === "demo"
-                          ? "A clearly labelled example investigation. No model or external service is used."
-                          : "Uses only this synthetic record. Availability depends on server configuration."}
+                        {activeTrial?.variant === "A"
+                          ? "Variant A requires manual investigation using the source records on the left."
+                          : mode === "demo"
+                            ? "Deterministic synthetic example. No external model call is made."
+                            : "Uses only this synthetic record. Falls back cleanly if unavailable."}
                       </p>
                     </div>
                   )}
@@ -1411,25 +2427,45 @@ export default function Workspace() {
                               maxLength={120}
                             />
                           </label>
-                          <button
-                            onClick={saveManual}
-                            disabled={!manualValue.trim()}
-                          >
-                            Save manual proposal
-                          </button>
+                          <div className="actions">
+                            <button
+                              className="primary"
+                              onClick={saveManual}
+                              disabled={!manualValue.trim()}
+                            >
+                              Save manual proposal
+                            </button>
+                            <button onClick={() => setManual(false)}>
+                              Cancel
+                            </button>
+                          </div>
                         </>
                       ) : (
-                        <button className="text-link" onClick={startManual}>
-                          Continue manually
-                        </button>
-                      )}
-                      {!result && (
-                        <button
-                          className="text-link space-left"
-                          onClick={() => decide("Exception escalated")}
-                        >
-                          Escalate
-                        </button>
+                        <div className="actions">
+                          <button className="text-link" onClick={startManual}>
+                            Continue manually
+                          </button>
+                          {!result && (
+                            <>
+                              <button
+                                className="text-link space-left"
+                                onClick={() => decide("Exception escalated")}
+                              >
+                                Escalate
+                              </button>
+                              <button
+                                className="text-link space-left"
+                                onClick={() =>
+                                  requestEvidence(
+                                    "Requested missing supporting evidence prior to investigation.",
+                                  )
+                                }
+                              >
+                                Request additional evidence
+                              </button>
+                            </>
+                          )}
+                        </div>
                       )}
                     </div>
                   )}
@@ -1437,8 +2473,25 @@ export default function Workspace() {
               </div>
             </>
           )}
+
           {view === "review" && (
             <div className="review-container">
+              {session.guide?.invoiceId &&
+                !session.guide.dismissed &&
+                !inResearchMode && (
+                  <GuideSteps
+                    state={current}
+                    isSelected={selected === session.guide.invoiceId}
+                    onResume={() =>
+                      go("investigation", session.guide!.invoiceId)
+                    }
+                    onOpenAudit={() => setAudit(selected)}
+                    onExit={() =>
+                      commit({ ...ref.current, guide: { dismissed: true } })
+                    }
+                  />
+                )}
+              <WorkflowIndicator state={current} />
               <div className="page-heading">
                 <div>
                   <h1>Review proposed correction</h1>
@@ -1457,42 +2510,74 @@ export default function Workspace() {
                 <section className="panel">
                   <div className="panel-body">
                     <div className="banner">
-                      <ShieldCheck size={18} />
-                      Approval updates a local draft only. No government
+                      <ShieldCheck size={18} strokeWidth={1.85} />
+                      Approval updates a local draft only. Original invoice
+                      records are preserved unchanged and no government
                       submission occurs.
                     </div>
-                    {result.investigation.corrections.map((c) => (
-                      <div className="review-field" key={c.field}>
-                        <div>
-                          <small>Original {fieldLabel[c.field]}</small>
-                          <p className="old-value">
-                            {invoice.submitted[c.field] || "Missing"}
-                          </p>
-                          <small>Preserved in original invoice</small>
+                    {result.investigation.corrections.map((c) => {
+                      const draftVal = changes[c.field] ?? c.value;
+                      const isEdited = draftVal !== c.value;
+                      return (
+                        <div className="review-field" key={c.field}>
+                          <div>
+                            <small>Original {fieldLabel[c.field]}</small>
+                            <p className="old-value">
+                              {invoice.submitted[c.field] || "Missing"}
+                            </p>
+                            <small>Preserved in original invoice</small>
+                            <div style={{ marginTop: 10 }}>
+                              <small>
+                                {result.mode === "live"
+                                  ? "AI-proposed value"
+                                  : result.mode === "manual"
+                                    ? "Reviewer-entered value"
+                                    : "Proposed value (demo)"}
+                              </small>
+                              <p className="mono" style={{ marginTop: 3 }}>
+                                {c.value}
+                              </p>
+                            </div>
+                          </div>
+                          <div>
+                            <label>
+                              <span className="row between">
+                                <span>
+                                  {fieldLabel[c.field]} — corrected value
+                                </span>
+                                {isEdited && (
+                                  <span className="label">
+                                    Human-edited value
+                                  </span>
+                                )}
+                              </span>
+                              <input
+                                aria-label={`Corrected ${fieldLabel[c.field]}`}
+                                value={draftVal}
+                                maxLength={120}
+                                disabled={current.status === "Resolved"}
+                                onChange={(e) => {
+                                  setChanges((v) => ({
+                                    ...v,
+                                    [c.field]: e.target.value,
+                                  }));
+                                  setVerified(false);
+                                }}
+                              />
+                            </label>
+                            {insights.fieldExplanations[c.field] && (
+                              <small style={{ display: "block", marginTop: 6 }}>
+                                {insights.fieldExplanations[c.field]}
+                              </small>
+                            )}
+                            <small style={{ display: "block", marginTop: 6 }}>
+                              Supporting evidence{" "}
+                              {evidenceLinks(c.evidenceIds)}
+                            </small>
+                          </div>
                         </div>
-                        <div>
-                          <label>
-                            {fieldLabel[c.field]} — corrected value
-                            <input
-                              aria-label={`Corrected ${fieldLabel[c.field]}`}
-                              value={changes[c.field] ?? c.value}
-                              maxLength={120}
-                              disabled={current.status === "Resolved"}
-                              onChange={(e) => {
-                                setChanges((v) => ({
-                                  ...v,
-                                  [c.field]: e.target.value,
-                                }));
-                                setVerified(false);
-                              }}
-                            />
-                          </label>
-                          <small>
-                            Supporting evidence {evidenceLinks(c.evidenceIds)}
-                          </small>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                     <label>
                       Reviewer comments
                       <textarea
@@ -1511,10 +2596,32 @@ export default function Workspace() {
                       I have opened the cited evidence and verified the
                       corrected values.
                     </label>
+                    {current.status === "Ready for review" &&
+                      (!verified ||
+                        !comments.trim() ||
+                        result.investigation.corrections.some((c) =>
+                          c.evidenceIds.some(
+                            (id) => !current.reviewedEvidence.includes(id),
+                          ),
+                        )) && (
+                        <small>
+                          Required before approval: inspect cited evidence (
+                          {result.investigation.corrections
+                            .flatMap((c) => c.evidenceIds)
+                            .join(", ")}
+                          ), enter comments, and confirm verification.
+                        </small>
+                      )}
                     {current.status === "Validation failed" && (
                       <div className="banner danger">
+                        <AlertCircle size={18} strokeWidth={1.85} />
                         <div>
                           <h3>Simulated validation failed</h3>
+                          <p>
+                            Human approval was recorded, but the edited draft
+                            failed simulated revalidation. The exception remains
+                            open.
+                          </p>
                           {validate(invoice, current.draft).map((f, i) => (
                             <p key={i}>{f.message}</p>
                           ))}
@@ -1533,9 +2640,18 @@ export default function Workspace() {
                       </div>
                     )}
                     {current.status === "Resolved" && (
-                      <div className="banner">
-                        <CheckCircle2 size={20} />
-                        Exception resolved · simulated validation passed.
+                      <div className="banner success-banner">
+                        <CheckCircle2 size={20} strokeWidth={1.85} />
+                        <div>
+                          <strong>
+                            Exception resolved · simulated validation passed.
+                          </strong>
+                          <p>
+                            1. Human approval recorded → 2. Local draft updated
+                            → 3. Simulated revalidation passed (no government
+                            submission).
+                          </p>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1563,11 +2679,16 @@ export default function Workspace() {
                           }
                           onClick={apply}
                         >
+                          <ClipboardCheck size={16} strokeWidth={1.85} />
                           Approve & revalidate draft
                         </button>
                       </>
                     )}
-                    <button onClick={() => setAudit(selected)}>
+                    <button
+                      className="secondary"
+                      onClick={() => setAudit(selected)}
+                    >
+                      <Eye size={16} strokeWidth={1.85} />
                       View audit history
                     </button>
                   </div>
@@ -1575,10 +2696,11 @@ export default function Workspace() {
               )}
             </div>
           )}
+
           {view === "history" && (
             <Panel
               title="Session audit register"
-              subtitle="Includes open investigations, rejected recommendations, escalations, and resolved drafts"
+              subtitle="Includes open investigations, evidence requests, rejections, escalations, and resolved drafts"
             >
               <div className="table-scroll">
                 <table>
@@ -1587,46 +2709,82 @@ export default function Workspace() {
                       <th>Invoice</th>
                       <th>Resolution method</th>
                       <th>Current outcome</th>
-                      <th>Events</th>
-                      <th>Audit record</th>
+                      <th>Latest action & initiator</th>
+                      <th className="numeric">Events</th>
+                      <th className="actions-col">Audit record</th>
                     </tr>
                   </thead>
                   <tbody>
                     {Object.entries(session.cases)
                       .filter(([, c]) => c.events.length)
-                      .map(([id, c]) => (
-                        <tr key={id}>
-                          <td>
-                            <button
-                              className="text-link"
-                              onClick={() => go("investigation", id)}
-                            >
-                              {id}
-                            </button>
-                          </td>
-                          <td>
-                            {c.result?.mode === "live"
-                              ? "Live AI-assisted"
-                              : c.result?.mode === "manual"
-                                ? "Manual"
-                                : c.result
-                                  ? "Demo-assisted"
-                                  : "Not completed"}
-                          </td>
-                          <td>
-                            <Status value={c.status} />
-                          </td>
-                          <td>{c.events.length}</td>
-                          <td>
-                            <button
-                              className="text-link"
-                              onClick={() => setAudit(id)}
-                            >
-                              View audit <ArrowRight size={14} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                      .map(([id, c]) => {
+                        const lastEvt = c.events.at(-1);
+                        const detail = lastEvt
+                          ? summarizeAuditEvent(lastEvt)
+                          : null;
+                        return (
+                          <tr
+                            key={id}
+                            className={
+                              id === selected ? "selected-row" : undefined
+                            }
+                          >
+                            <td>
+                              <button
+                                className="text-link invoice-id-link"
+                                onClick={() => go("investigation", id)}
+                              >
+                                {id}
+                              </button>
+                            </td>
+                            <td>
+                              {c.result?.mode === "live"
+                                ? "Live AI-assisted"
+                                : c.result?.mode === "manual"
+                                  ? "Manual"
+                                  : c.result
+                                    ? "Demo-assisted"
+                                    : "Not completed"}
+                            </td>
+                            <td>
+                              <Status value={c.status} />
+                            </td>
+                            <td>
+                              {lastEvt ? (
+                                <>
+                                  <span>
+                                    {lastEvt.action} ({lastEvt.actor})
+                                  </span>
+                                  {detail && <small>{detail}</small>}
+                                </>
+                              ) : (
+                                "—"
+                              )}
+                            </td>
+                            <td className="numeric">{c.events.length}</td>
+                            <td className="actions-col">
+                              <div className="table-actions">
+                                <button
+                                  className="table-action action-primary"
+                                  onClick={() => setAudit(id)}
+                                >
+                                  <Eye size={16} strokeWidth={1.85} />
+                                  View
+                                </button>
+                                <button
+                                  className="table-action"
+                                  onClick={() =>
+                                    download(`${id}-audit.json`, c.events)
+                                  }
+                                >
+                                  <Download size={16} strokeWidth={1.85} />
+                                  Export
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                   </tbody>
                 </table>
               </div>
@@ -1638,188 +2796,300 @@ export default function Workspace() {
               )}
             </Panel>
           )}
+
           {view === "analytics" && (
             <>
-              <section className="stats">
-                <Stat
-                  label="Median resolution time"
-                  value={duration(stats.medianMs)}
-                  hint="Pilot target: 60% reduction"
-                />
-                <Stat
-                  label="Expert-reviewed accuracy"
-                  value="Not measured"
-                  hint="Pilot target: at least 95%"
-                />
-                <Stat
-                  label="Recommendation acceptance"
-                  value={
-                    stats.acceptance === null
-                      ? "Not measured"
-                      : `${stats.acceptance.toFixed(0)}%`
-                  }
-                  hint="Pilot target: at least 70%"
-                />
-                <Stat
-                  label="Human approval compliance"
-                  value={
-                    stats.compliance === null
-                      ? "Not measured"
-                      : `${stats.compliance.toFixed(0)}%`
-                  }
-                  hint="Pilot target: 100%"
-                />
-              </section>
-              <section className="stats secondary">
-                <Stat
-                  label="Investigations initiated / completed"
-                  value={`${stats.started} / ${stats.completed}`}
-                  hint="Local event counts"
-                />
-                <Stat
-                  label="Rejected / escalated"
-                  value={`${stats.rejected} / ${stats.escalated}`}
-                  hint="Human decisions recorded"
-                />
-                <Stat
-                  label="Median live AI latency"
-                  value={duration(stats.latencyMs)}
-                  hint="Live provider calls only"
-                />
-                <Stat
-                  label="Cost per investigation"
-                  value="Not measured"
-                  hint="No provider billing data"
-                />
-              </section>
-              <div className="two-columns">
-                <Panel
-                  title="Manual versus assisted workflow"
-                  subtitle="Completed local testing tasks · descriptive results only"
-                >
-                  <div className="panel-body">
-                    {(["A", "B"] as const).map((v) => {
-                      const trials = session.trials.filter(
-                        (t) => t.variant === v && t.completedAt,
-                      );
-                      return (
-                        <div className="comparison-metric" key={v}>
-                          <span>
-                            {v === "A"
-                              ? "Manual investigation"
-                              : "Assisted investigation"}
-                            <small>{trials.length} completed tasks</small>
-                          </span>
-                          <strong>
-                            {duration(
-                              median(
-                                trials.map(
-                                  (t) =>
-                                    Date.parse(t.completedAt!) -
-                                    Date.parse(t.startedAt),
-                                ),
-                              ),
-                            )}
-                          </strong>
-                        </div>
-                      );
-                    })}
-                    <p className="muted small">
-                      Timing begins at task start and ends after successful
-                      revalidation. Browser idle time is included.
-                    </p>
-                  </div>
-                </Panel>
-                <Panel
-                  title="Exception resolution funnel"
-                  subtitle="Unique invoices reaching each stage in this browser session"
-                >
-                  <div className="panel-body funnel">
-                    {[
-                      ["Detected (synthetic baseline)", invoices.length],
-                      [
-                        "Investigated",
-                        Object.values(session.cases).filter((c) =>
-                          c.events.some(
-                            (e) => e.action === "Investigation completed",
-                          ),
-                        ).length,
-                      ],
-                      [
-                        "Human reviewed",
-                        Object.values(session.cases).filter((c) =>
-                          c.events.some(
-                            (e) => e.action === "Recommendation reviewed",
-                          ),
-                        ).length,
-                      ],
-                      ["Resolution confirmed", stats.resolved],
-                    ].map(([label, value]) => (
-                      <div key={label}>
-                        <span>
-                          {label}
-                          <b>{value}</b>
-                        </span>
-                        <div className="track">
-                          <i
-                            style={{
-                              width: `${(Number(value) / invoices.length) * 100}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </Panel>
-              </div>
-              <Panel
-                title="Automated fixture evaluation"
-                subtitle="Labelled synthetic outcomes · independent of recommendation acceptance"
+              <div
+                className="segmented"
+                role="tablist"
+                aria-label="Analytics view"
               >
-                <Evaluation />
-              </Panel>
-              <Panel title="Metric definitions & pilot experiments">
-                <div className="panel-body">
-                  <details>
-                    <summary>How these metrics are calculated</summary>
-                    <p>
-                      Acceptance = approval events ÷ (approval + rejection
-                      events). It is not accuracy. Resolution time = first
-                      investigation start to first resolution per invoice; the
-                      median uses resolved invoices only. Compliance = resolved
-                      invoices with an earlier human approval ÷ resolved
-                      invoices. Live latency excludes manual and demo responses.
-                      Counts reflect local audit events and reset with this
-                      browser session.
-                    </p>
-                  </details>
-                  <p>
-                    <strong>Proposed experiment 1:</strong> technical validation
-                    + manual investigation versus evidence-backed assistance.
-                    Measure time, correctness, actions, and assistance required.
-                  </p>
-                  <p>
-                    <strong>Proposed experiment 2:</strong> explanations alone
-                    versus explanations with editable correction proposals.
-                    Measure time to correct resolution with mandatory human
-                    sign-off.
-                  </p>
-                  <small>
-                    No pilot outcomes, expert accuracy, customer interviews, or
-                    statistical significance are claimed.
-                  </small>
-                </div>
-              </Panel>
+                <button
+                  role="tab"
+                  aria-selected={analyticsView === "session"}
+                  className={analyticsView === "session" ? "active" : ""}
+                  onClick={() => setAnalyticsView("session")}
+                >
+                  Current demo session
+                </button>
+                <button
+                  role="tab"
+                  aria-selected={analyticsView === "research"}
+                  className={analyticsView === "research" ? "active" : ""}
+                  onClick={() => setAnalyticsView("research")}
+                >
+                  Actual usability research
+                </button>
+                <button
+                  role="tab"
+                  aria-selected={analyticsView === "illustrative"}
+                  className={analyticsView === "illustrative" ? "active" : ""}
+                  onClick={() => setAnalyticsView("illustrative")}
+                >
+                  Illustrative dashboard preview
+                </button>
+              </div>
+              {analyticsView === "illustrative" ? (
+                <IllustrativeDashboard />
+              ) : analyticsView === "research" ? (
+                <ResearchReportingPanel session={session} commit={commit} />
+              ) : (
+                <>
+                  <section className="stats">
+                    <Stat
+                      label="Median resolution time"
+                      value={duration(stats.medianMs)}
+                      hint="Proposed pilot target: 60% reduction"
+                    />
+                    <Stat
+                      label="Expert-reviewed accuracy"
+                      value="Not measured"
+                      hint="Proposed pilot target: at least 95%"
+                    />
+                    <Stat
+                      label="Recommendation acceptance"
+                      value={
+                        stats.acceptance === null
+                          ? "Not measured"
+                          : `${stats.acceptance.toFixed(0)}%`
+                      }
+                      hint="Proposed pilot target: at least 70%"
+                    />
+                    <Stat
+                      label="Human approval compliance"
+                      value={
+                        stats.compliance === null
+                          ? "Not measured"
+                          : `${stats.compliance.toFixed(0)}%`
+                      }
+                      hint="Proposed pilot target: 100%"
+                    />
+                  </section>
+                  <section className="stats secondary">
+                    <Stat
+                      label="Investigations initiated / completed"
+                      value={`${stats.started} / ${stats.completed}`}
+                      hint="Local event counts"
+                    />
+                    <Stat
+                      label="Rejected / escalated"
+                      value={`${stats.rejected} / ${stats.escalated}`}
+                      hint="Human decisions recorded"
+                    />
+                    <Stat
+                      label="Median live AI latency"
+                      value={duration(stats.latencyMs)}
+                      hint="Measured live provider calls only"
+                    />
+                    <Stat
+                      label="Model cost per investigation"
+                      value="Not measured"
+                      hint="No provider billing data connected"
+                    />
+                  </section>
+                  <div className="two-columns">
+                    <Panel
+                      title="Manual versus assisted workflow"
+                      subtitle="Completed local research tasks · descriptive results only"
+                    >
+                      <div className="panel-body">
+                        {(["A", "B"] as const).map((v) => {
+                          const trials = session.trials.filter(
+                            (t) =>
+                              t.variant === v &&
+                              t.completedAt &&
+                              t.completionStatus !== "abandoned",
+                          );
+                          return (
+                            <div className="comparison-metric" key={v}>
+                              <span>
+                                {v === "A"
+                                  ? "Manual investigation"
+                                  : "Assisted investigation"}
+                                <small>{trials.length} completed tasks</small>
+                              </span>
+                              <strong>
+                                {duration(
+                                  median(
+                                    trials.map(
+                                      (t) =>
+                                        Date.parse(t.completedAt!) -
+                                        Date.parse(t.startedAt),
+                                    ),
+                                  ),
+                                )}
+                              </strong>
+                            </div>
+                          );
+                        })}
+                        <p className="muted small">
+                          Timing begins at task start and ends after successful
+                          revalidation. Browser idle time is included.
+                        </p>
+                      </div>
+                    </Panel>
+                    <Panel
+                      title="Exception resolution funnel"
+                      subtitle="Unique invoices reaching each stage in this browser session"
+                    >
+                      <div className="panel-body funnel">
+                        {[
+                          [
+                            "Detected (synthetic baseline)",
+                            invoices.length,
+                            "#667085",
+                          ],
+                          [
+                            "Investigated",
+                            Object.values(session.cases).filter((c) =>
+                              c.events.some(
+                                (e) => e.action === "Investigation completed",
+                              ),
+                            ).length,
+                            "#498BE6",
+                          ],
+                          [
+                            "Human reviewed",
+                            Object.values(session.cases).filter((c) =>
+                              c.events.some(
+                                (e) => e.action === "Recommendation reviewed",
+                              ),
+                            ).length,
+                            "#1890FF",
+                          ],
+                          ["Resolution confirmed", stats.resolved, "#1B2883"],
+                        ].map(([label, value, color]) => (
+                          <div key={String(label)}>
+                            <span>
+                              {label}
+                              <b>{value}</b>
+                            </span>
+                            <div className="track">
+                              <i
+                                style={{
+                                  width: `${(Number(value) / invoices.length) * 100}%`,
+                                  background: String(color),
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </Panel>
+                  </div>
+                  <Panel
+                    title="Automated fixture evaluation"
+                    subtitle="Labelled synthetic outcomes · distinct from expert-reviewed AI accuracy"
+                  >
+                    <Evaluation />
+                  </Panel>
+                  <Panel
+                    title="Metric definitions, pilot experiments & production prerequisites"
+                    subtitle="Transparent governance for supervised evaluation"
+                  >
+                    <div className="panel-body">
+                      <details>
+                        <summary>How these metrics are calculated</summary>
+                        <p>
+                          Acceptance = approval events ÷ (approval + rejection
+                          events). It is not accuracy. Resolution time = first
+                          investigation start to first resolution per invoice;
+                          the median uses resolved invoices only. Compliance =
+                          resolved invoices with an earlier human approval ÷
+                          resolved invoices. Live latency excludes manual and
+                          demo responses. Counts reflect local audit events and
+                          reset with this browser session.
+                        </p>
+                      </details>
+                      <p>
+                        <strong>Proposed experiment 1:</strong> technical
+                        validation + manual investigation versus evidence-backed
+                        assistance. Measure time, correctness, actions, and
+                        assistance required.
+                      </p>
+                      <p>
+                        <strong>Proposed experiment 2:</strong> explanations
+                        alone versus explanations with editable correction
+                        proposals. Measure time to correct resolution with
+                        mandatory human sign-off.
+                      </p>
+                      <p>
+                        <strong>
+                          Future enterprise pilot requirements (not implemented
+                          in synthetic prototype):
+                        </strong>{" "}
+                        authentication, RBAC, tenant isolation, approved data
+                        handling & retention policies, secure ERP integration,
+                        tax specialist evaluation, enterprise security review,
+                        approved AI provider configuration, and operational
+                        monitoring with rollback.
+                      </p>
+                      <small>
+                        No pilot outcomes, expert accuracy, customer interviews,
+                        or statistical significance are claimed.
+                      </small>
+                    </div>
+                  </Panel>
+                </>
+              )}
             </>
           )}
+
           {view === "testing" && (
-            <Testing session={session} commit={commit} go={go} />
+            <TestingWorkspace session={session} commit={commit} go={go} />
           )}
+
           <footer className="disclosure">
             Independent concept prototype for Masters India · Synthetic data.
+            <button
+              className="text-link about-trigger"
+              onClick={() => setAbout(true)}
+            >
+              About this prototype
+            </button>
           </footer>
         </main>
       </div>
+
+      {source && (
+        <aside
+          role="dialog"
+          aria-modal="false"
+          aria-label={`${source.id} · ${source.title}`}
+          className="evidence-drawer"
+        >
+          <div className="dialog-head">
+            <div>
+              <h2>
+                {source.id} · {source.title}
+              </h2>
+              <small>{source.source}</small>
+            </div>
+            <button aria-label="Close dialog" onClick={() => setSource(null)}>
+              <X size={18} strokeWidth={1.85} />
+            </button>
+          </div>
+          <div className="dialog-body">
+            <span className="label label-neutral">
+              Synthetic source · not a real enterprise record
+            </span>
+            <p>{source.note}</p>
+            <dl className="source-values">
+              {Object.entries(source.values).map(([k, v]) => (
+                <div key={k}>
+                  <dt>{fieldLabel[k as Field] || k}</dt>
+                  <dd>{v || "Missing"}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="muted small" style={{ marginTop: 14 }}>
+              Opening this source recorded an evidence-review audit event. Keep
+              comparing against the left panel or close this drawer when done.
+            </p>
+          </div>
+        </aside>
+      )}
+
       <dialog
         ref={dialog}
         onCancel={closeDialog}
@@ -1829,23 +3099,24 @@ export default function Workspace() {
       >
         <div className="dialog-head">
           <h2>
-            {reset
-              ? "Reset demo session"
-              : source
-                ? `${source.id} · ${source.title}`
+            {about
+              ? "About this prototype"
+              : reset
+                ? "Reset demo session"
                 : `Audit history · ${audit}`}
           </h2>
           <button aria-label="Close dialog" onClick={closeDialog}>
-            <X size={18} />
+            <X size={18} strokeWidth={1.85} />
           </button>
         </div>
         <div className="dialog-body">
-          {reset ? (
+          {about ? (
+            <AboutPrototype />
+          ) : reset ? (
             <>
               <p>
                 This clears local investigations, draft changes, audit events,
-                and testing feedback. Synthetic original invoices stay
-                available.
+                and research tasks. Synthetic original invoices stay available.
               </p>
               <div className="actions">
                 <button onClick={closeDialog}>Cancel</button>
@@ -1862,29 +3133,10 @@ export default function Workspace() {
                 </button>
               </div>
             </>
-          ) : source ? (
-            <>
-              <span className="label">
-                Synthetic source · not a real enterprise record
-              </span>
-              <p>{source.source}</p>
-              <p>{source.note}</p>
-              <dl className="source-values">
-                {Object.entries(source.values).map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{fieldLabel[k as Field] || k}</dt>
-                    <dd>{v || "Missing"}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="muted small">
-                Opening this source records an evidence-review event. Verify its
-                contents before confirming approval.
-              </p>
-            </>
           ) : audit ? (
             <>
               <button
+                className="secondary"
                 onClick={() =>
                   download(
                     `${audit}-audit.json`,
@@ -1892,25 +3144,33 @@ export default function Workspace() {
                   )
                 }
               >
-                <Download size={15} />
+                <Download size={15} strokeWidth={1.85} />
                 Export JSON
               </button>
               <ol className="timeline">
-                {caseFor(session, audit).events.map((e) => (
-                  <li key={e.id}>
-                    <span className="timeline-dot" />
-                    <h3>{e.action}</h3>
-                    <small>
-                      {e.actor} · {new Date(e.timestamp).toLocaleString()}
-                    </small>
-                    {Object.keys(e.metadata).length > 0 && (
-                      <details>
-                        <summary>Event details</summary>
-                        <pre>{JSON.stringify(e.metadata, null, 2)}</pre>
-                      </details>
-                    )}
-                  </li>
-                ))}
+                {caseFor(session, audit).events.map((e) => {
+                  const summary = summarizeAuditEvent(e);
+                  return (
+                    <li key={e.id}>
+                      <span className="timeline-dot" />
+                      <h3>{e.action}</h3>
+                      <small>
+                        {e.actor} · {new Date(e.timestamp).toLocaleString()}
+                      </small>
+                      {summary && (
+                        <p className="muted" style={{ marginTop: 4 }}>
+                          {summary}
+                        </p>
+                      )}
+                      {Object.keys(e.metadata).length > 0 && (
+                        <details>
+                          <summary>Event details</summary>
+                          <pre>{JSON.stringify(e.metadata, null, 2)}</pre>
+                        </details>
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
             </>
           ) : null}
@@ -1919,6 +3179,7 @@ export default function Workspace() {
     </div>
   );
 }
+
 function Evaluation() {
   const [outcome, setOutcome] = useState<{
     passed: number;
@@ -1928,7 +3189,11 @@ function Evaluation() {
   return (
     <div className="panel-body row between wrap">
       <div>
-        <h3>
+        <h3
+          className={
+            outcome && outcome.passed === outcome.total ? "success" : undefined
+          }
+        >
           {outcome
             ? `${outcome.passed} / ${outcome.total} expected outcomes matched`
             : "Evaluation not run in this session"}
@@ -1939,15 +3204,16 @@ function Evaluation() {
         </p>
         <small>
           {outcome
-            ? `Run at ${outcome.at}. This does not measure live model or expert-reviewed accuracy.`
+            ? `Run at ${outcome.at}. This checks fixture consistency, not live model or expert-reviewed accuracy.`
             : "Run the evaluation to compare actual demo outputs with the labelled dataset."}
         </small>
       </div>
       <button
+        className="secondary"
         onClick={() => {
           let passed = 0;
           for (const e of evaluation) {
-            const i = invoices.find((i) => i.id === e.invoiceId)!;
+            const i = invoices.find((inv) => inv.id === e.invoiceId)!;
             try {
               const r = validateInvestigation(demoInvestigate(i), i);
               if (
@@ -1970,273 +3236,5 @@ function Evaluation() {
         Run fixture evaluation
       </button>
     </div>
-  );
-}
-function Testing({
-  session,
-  commit,
-  go,
-}: {
-  session: Session;
-  commit: (s: Session) => void;
-  go: (v: View, id?: string) => void;
-}) {
-  const [feedback, setFeedback] = useState<Record<string, string>>({}),
-    [saved, setSaved] = useState(false);
-  const active = session.trials.findLast((t) => !t.completedAt),
-    last = session.trials.at(-1);
-  function start() {
-    const first =
-      session.trials.length === 0
-        ? crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0
-          ? "A"
-          : "B"
-        : session.trials.at(-1)!.variant === "A"
-          ? "B"
-          : "A";
-    const candidate = invoices.filter(
-      (i) =>
-        i.category === "Recipient GSTIN discrepancy" &&
-        !session.trials.some((t) => t.invoiceId === i.id) &&
-        !session.cases[i.id]?.events.length,
-    )[0];
-    if (!candidate) return;
-    commit({
-      ...session,
-      trials: [
-        ...session.trials,
-        {
-          id: crypto.randomUUID(),
-          variant: first,
-          invoiceId: candidate.id,
-          startedAt: new Date().toISOString(),
-          actions: 0,
-          assistance: false,
-        },
-      ],
-    });
-    go("investigation", candidate.id);
-  }
-  return (
-    <>
-      <div className="two-columns">
-        <Panel
-          title="A · Traditional manual workflow"
-          subtitle="Technical validation message and source records"
-        >
-          <div className="panel-body">
-            <p>
-              Find the recipient identifier discrepancy, inspect the customer
-              record, enter a manual correction, and complete human approval.
-            </p>
-          </div>
-        </Panel>
-        <Panel
-          title="B · Evidence-backed assistance"
-          subtitle="The same issue on a different synthetic invoice"
-        >
-          <div className="panel-body">
-            <p>
-              Run a labelled demo or live investigation, inspect the cited
-              evidence, review the proposal, and complete human approval.
-            </p>
-          </div>
-        </Panel>
-      </div>
-      <Panel
-        title="Task session"
-        subtitle="Randomized first variant, then alternating order"
-      >
-        <div className="panel-body">
-          <p>
-            Use the customer master to correct the recipient identifier. Stop
-            when simulated validation confirms resolution. No personal
-            information is collected.
-          </p>
-          <div className="actions">
-            {active ? (
-              <>
-                <button
-                  className="primary"
-                  onClick={() => go("investigation", active.invoiceId)}
-                >
-                  Resume variant {active.variant}
-                </button>
-                <label className="checkbox">
-                  <input
-                    type="checkbox"
-                    checked={active.assistance}
-                    onChange={(e) =>
-                      commit({
-                        ...session,
-                        trials: session.trials.map((t) =>
-                          t.id === active.id
-                            ? { ...t, assistance: e.target.checked }
-                            : t,
-                        ),
-                      })
-                    }
-                  />
-                  I required assistance
-                </label>
-                <button
-                  onClick={() =>
-                    commit({
-                      ...session,
-                      trials: session.trials.map((t) =>
-                        t.id === active.id
-                          ? {
-                              ...t,
-                              completedAt: new Date().toISOString(),
-                              correct: false,
-                            }
-                          : t,
-                      ),
-                    })
-                  }
-                >
-                  End incomplete task
-                </button>
-              </>
-            ) : (
-              <button
-                className="primary"
-                onClick={start}
-                disabled={
-                  !invoices.some(
-                    (i) =>
-                      i.category === "Recipient GSTIN discrepancy" &&
-                      !session.cases[i.id]?.events.length &&
-                      !session.trials.some((t) => t.invoiceId === i.id),
-                  )
-                }
-              >
-                Start next task
-              </button>
-            )}
-            <button
-              onClick={() =>
-                download("anonymous-testing-summary.json", {
-                  disclosure:
-                    "Local descriptive demo sessions, not a statistically significant A/B experiment.",
-                  trials: session.trials,
-                })
-              }
-            >
-              <Download size={15} />
-              Export anonymous summary
-            </button>
-          </div>
-          <p className="muted small">
-            Four comparable recipient-identifier tasks are available per reset.
-            Start time, completion time, click actions, deterministic
-            correctness, and assistance are recorded. Keyboard text entry is not
-            counted as an action.
-          </p>
-        </div>
-      </Panel>
-      <Panel title="Recorded tasks">
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Variant</th>
-                <th>Invoice</th>
-                <th>Time</th>
-                <th>Actions</th>
-                <th>Correct</th>
-                <th>Assistance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {session.trials.map((t) => (
-                <tr key={t.id}>
-                  <td>{t.variant}</td>
-                  <td>{t.invoiceId}</td>
-                  <td>
-                    {t.completedAt
-                      ? duration(
-                          Date.parse(t.completedAt) - Date.parse(t.startedAt),
-                        )
-                      : "In progress"}
-                  </td>
-                  <td>{t.actions}</td>
-                  <td>
-                    {t.correct === undefined
-                      ? "Not measured"
-                      : t.correct
-                        ? "Yes"
-                        : "No"}
-                  </td>
-                  <td>{t.assistance ? "Yes" : "No"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!session.trials.length && (
-          <Empty>No testing tasks have been recorded.</Empty>
-        )}
-      </Panel>
-      {last?.completedAt && (
-        <Panel title="Optional anonymous feedback">
-          <form
-            className="panel-body feedback"
-            onSubmit={(e) => {
-              e.preventDefault();
-              commit({
-                ...session,
-                trials: session.trials.map((t) =>
-                  t.id === last.id ? { ...t, feedback } : t,
-                ),
-              });
-              setSaved(true);
-            }}
-          >
-            {[
-              "Was the issue understandable?",
-              "Was the evidence sufficient?",
-              "Did you trust the recommendation?",
-            ].map((q) => (
-              <label key={q}>
-                {q}
-                <select
-                  value={feedback[q] || ""}
-                  onChange={(e) => {
-                    setSaved(false);
-                    setFeedback({ ...feedback, [q]: e.target.value });
-                  }}
-                >
-                  <option value="">Prefer not to answer</option>
-                  <option>Yes</option>
-                  <option>Partly</option>
-                  <option>No</option>
-                </select>
-              </label>
-            ))}
-            {["What was difficult?", "What would improve the experience?"].map(
-              (q) => (
-                <label key={q}>
-                  {q}
-                  <textarea
-                    maxLength={1000}
-                    value={feedback[q] || ""}
-                    onChange={(e) => {
-                      setSaved(false);
-                      setFeedback({ ...feedback, [q]: e.target.value });
-                    }}
-                  />
-                </label>
-              ),
-            )}
-            <small>
-              Please do not enter personal or financial information.
-            </small>
-            <button type="submit">Save feedback</button>
-            {saved && <p role="status">Feedback saved locally.</p>}
-          </form>
-        </Panel>
-      )}
-    </>
   );
 }

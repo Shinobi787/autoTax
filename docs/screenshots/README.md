@@ -1,6 +1,15 @@
-# Assignment screenshots
+# Assignment & Readiness Screenshots
 
-- `slide-4-investigation.png`: evidence comparison and deterministic demo findings before approval.
-- `slide-5-analytics.png`: local session analytics after the automated Playwright walkthrough and fixture evaluation.
+Desktop screenshots captured at `1440×900` against the production Next.js server (`npm run build` + `next start`):
 
-These are screenshots of the actual application at a 1440px desktop width. The analytics duration and acceptance/compliance figures reflect one automated QA workflow, not measured human user performance or a field pilot. Full-page capture keeps all evidence, limitations, and disclosure visible. They may be cropped for slides, preserving the demo/synthetic-data labels.
+- `slide-1-overview.png`: actionable operations overview with KPIs, recommended next action, operational shortcuts, prioritized exception worklist, and category distribution.
+- `slide-2-inbox.png`: prioritized exception inbox with filtered view tabs, search/sort/priority/evidence filters, batch selection controls, and compact icon-assisted actions.
+- `slide-4-investigation.png`: evidence comparison and deterministic findings workspace before human review.
+- `investigation-evidence-drawer.png`: investigation workspace with the non-blocking right-side Evidence Drawer open (`E02`).
+- `slide-3-review.png`: human correction review showing Original, Proposed, and editable Draft values with mandatory verification gates.
+- `resolution-success.png`: confirmed local resolution after separate human approval and simulated revalidation.
+- `slide-6-history.png`: session audit register with latest actor/action summary and View/Export controls.
+- `audit-history-timeline.png`: chronological audit timeline modal showing attributed actions and change details.
+- `slide-5-analytics.png`: resolution analytics with separated `Current demo session`, `Actual usability research`, and `Illustrative dashboard preview` views plus 32-case fixture evaluation.
+- `research-session.png`: isolated usability research session with participant consent, task log, and 5-point post-task questionnaire.
+- `research-reporting.png`: aggregated usability research reporting with manual vs assisted comparison, ease ratings, and grounded feedback themes.
