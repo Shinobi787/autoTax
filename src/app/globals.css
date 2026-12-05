@@ -1463,6 +1463,7 @@ details p {
 }
 dialog {
   margin: auto;
+  overflow: auto;
   width: min(640px, calc(100vw - 32px));
   max-height: 85vh;
   border: 1px solid var(--line-strong);

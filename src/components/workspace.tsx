@@ -67,6 +67,7 @@ import {
 } from "@/lib/rules";
 import {
   evidenceAvailability,
+  illustrativeAudit,
   nextRecommendedAction,
   sortInvoices,
   triage,
@@ -283,6 +284,7 @@ export default function Workspace() {
       "session" | "research" | "illustrative"
     >("session"),
     [about, setAbout] = useState(false),
+    [sampleAudit, setSampleAudit] = useState(false),
     [page, setPage] = useState(0),
     [mode, setMode] = useState<"demo" | "live">("demo"),
     [busy, setBusy] = useState(false),
@@ -303,6 +305,7 @@ export default function Workspace() {
 
   const ref = useRef(session),
     dialog = useRef<HTMLDialogElement>(null),
+    drawerRef = useRef<HTMLElement>(null),
     pending = useRef(false);
 
   useEffect(() => {
@@ -336,6 +339,7 @@ export default function Workspace() {
       ) {
         setView(v as View);
         if (invoices.some((i) => i.id === id)) setSelected(id);
+        window.scrollTo(0, 0);
       }
     };
     onHash();
@@ -344,9 +348,21 @@ export default function Workspace() {
   }, []);
 
   useEffect(() => {
-    if (audit || reset || about) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [audit, reset, about]);
+    if (audit || reset || about || sampleAudit) {
+      dialog.current?.showModal();
+      if (dialog.current) dialog.current.scrollTop = 0;
+    } else {
+      dialog.current?.close();
+    }
+  }, [audit, reset, about, sampleAudit]);
+
+  useEffect(() => {
+    if (source && drawerRef.current) drawerRef.current.scrollTop = 0;
+  }, [source]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view, selected, page]);
 
   const commit = (s: Session) => {
     // Click capture updates counters before child handlers; retain that newest count.
@@ -406,6 +422,7 @@ export default function Workspace() {
     setSource(null);
     setTab("invoice");
     window.history.pushState(null, "", `#${v}/${id}`);
+    window.scrollTo(0, 0);
   };
 
   const invoice = invoices.find((i) => i.id === selected)!,
@@ -1165,6 +1182,7 @@ export default function Workspace() {
 
   const closeDialog = () => {
     setAbout(false);
+    setSampleAudit(false);
     setAudit(null);
     setReset(false);
   };
@@ -1356,18 +1374,27 @@ export default function Workspace() {
                   </button>
                 </div>
               ) : view === "history" ? (
-                <button
-                  className="secondary"
-                  onClick={() =>
-                    download(
-                      "taxresolve-audit.json",
-                      Object.values(session.cases).flatMap((c) => c.events),
-                    )
-                  }
-                >
-                  <Download size={16} strokeWidth={1.85} />
-                  Export audit log
-                </button>
+                <div className="actions">
+                  <button
+                    className="secondary"
+                    onClick={() => setSampleAudit(true)}
+                  >
+                    <Eye size={16} strokeWidth={1.85} />
+                    View illustrative audit example
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      download(
+                        "taxresolve-audit.json",
+                        Object.values(session.cases).flatMap((c) => c.events),
+                      )
+                    }
+                  >
+                    <Download size={16} strokeWidth={1.85} />
+                    Export audit log
+                  </button>
+                </div>
               ) : view === "inbox" ? (
                 <button
                   className="secondary"
@@ -1854,14 +1881,20 @@ export default function Workspace() {
                   <div className="row">
                     <button
                       disabled={page === 0}
-                      onClick={() => setPage((p) => p - 1)}
+                      onClick={() => {
+                        setPage((p) => p - 1);
+                        window.scrollTo(0, 0);
+                      }}
                     >
                       <ChevronLeft size={14} />
                       Previous
                     </button>
                     <button
                       disabled={(page + 1) * 8 >= filtered.length}
-                      onClick={() => setPage((p) => p + 1)}
+                      onClick={() => {
+                        setPage((p) => p + 1);
+                        window.scrollTo(0, 0);
+                      }}
                     >
                       Next
                       <ChevronRight size={14} />
@@ -2789,10 +2822,32 @@ export default function Workspace() {
                 </table>
               </div>
               {!Object.values(session.cases).some((c) => c.events.length) && (
-                <Empty>
-                  Your audit trail will appear when you investigate an
-                  exception.
-                </Empty>
+                <div className="empty">
+                  <FileText size={26} />
+                  <p>
+                    Your session audit trail is empty. Actual events will appear
+                    here once you investigate an exception.
+                  </p>
+                  <div
+                    className="actions"
+                    style={{ justifyContent: "center", marginTop: 14 }}
+                  >
+                    <button
+                      className="primary"
+                      onClick={() => go("investigation", invoices[0].id)}
+                    >
+                      <FileSearch size={15} strokeWidth={1.85} />
+                      Investigate first exception
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => setSampleAudit(true)}
+                    >
+                      <Eye size={15} strokeWidth={1.85} />
+                      View illustrative audit example
+                    </button>
+                  </div>
+                </div>
               )}
             </Panel>
           )}
@@ -3053,6 +3108,7 @@ export default function Workspace() {
 
       {source && (
         <aside
+          ref={drawerRef}
           role="dialog"
           aria-modal="false"
           aria-label={`${source.id} · ${source.title}`}
@@ -3101,9 +3157,11 @@ export default function Workspace() {
           <h2>
             {about
               ? "About this prototype"
-              : reset
-                ? "Reset demo session"
-                : `Audit history · ${audit}`}
+              : sampleAudit
+                ? "Illustrative audit example · synthetic sample"
+                : reset
+                  ? "Reset demo session"
+                  : `Audit history · ${audit}`}
           </h2>
           <button aria-label="Close dialog" onClick={closeDialog}>
             <X size={18} strokeWidth={1.85} />
@@ -3112,6 +3170,24 @@ export default function Workspace() {
         <div className="dialog-body">
           {about ? (
             <AboutPrototype />
+          ) : sampleAudit ? (
+            <>
+              <div className="banner">
+                Illustrative sample only — never mixed with your genuine local
+                session audit events.
+              </div>
+              <ol className="timeline">
+                {illustrativeAudit.map((item, idx) => (
+                  <li key={idx}>
+                    <span className="timeline-dot" />
+                    <h3>{item.action}</h3>
+                    <small>
+                      {item.actor} · Illustrative time {item.time}
+                    </small>
+                  </li>
+                ))}
+              </ol>
+            </>
           ) : reset ? (
             <>
               <p>

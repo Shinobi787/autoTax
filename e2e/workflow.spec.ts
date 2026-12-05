@@ -372,6 +372,40 @@ test("guided demo is dismissible and replayable and evidence request updates aud
     page.getByText("Awaiting evidence", { exact: true }).first(),
   ).toBeVisible();
 });
+
+test("navigating from page bottom resets scroll to top and history supports illustrative audit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  // Scroll to bottom of overview and click a category link at the bottom
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await page
+    .getByRole("button", { name: /Recipient GSTIN discrepancy/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Exception inbox", exact: true }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // Check Resolution history empty state + illustrative audit + investigate action
+  await page.getByRole("button", { name: "Resolution history", exact: true }).click();
+  await page
+    .getByRole("button", { name: "View illustrative audit example" })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /Illustrative audit example/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page
+    .getByRole("button", { name: "Investigate first exception" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "SYN-2026-2048", exact: true }),
+  ).toBeVisible();
+});
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
