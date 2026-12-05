@@ -1,0 +1,162 @@
+[
+  {
+    "invoiceId": "SYN-2026-2048",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["gstin"]
+  },
+  {
+    "invoiceId": "SYN-2026-2049",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2050",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["totalPaise"]
+  },
+  {
+    "invoiceId": "SYN-2026-2051",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["legalName"]
+  },
+  {
+    "invoiceId": "SYN-2026-2052",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2053",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2054",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2055",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2056",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["gstin"]
+  },
+  {
+    "invoiceId": "SYN-2026-2057",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2058",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["totalPaise"]
+  },
+  {
+    "invoiceId": "SYN-2026-2059",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["legalName"]
+  },
+  {
+    "invoiceId": "SYN-2026-2060",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2061",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2062",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2063",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2064",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["gstin"]
+  },
+  {
+    "invoiceId": "SYN-2026-2065",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2066",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["totalPaise"]
+  },
+  {
+    "invoiceId": "SYN-2026-2067",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["legalName"]
+  },
+  {
+    "invoiceId": "SYN-2026-2068",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2069",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2070",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2071",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2072",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["gstin"]
+  },
+  {
+    "invoiceId": "SYN-2026-2073",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2074",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["totalPaise"]
+  },
+  {
+    "invoiceId": "SYN-2026-2075",
+    "expectedStatus": "ready_for_review",
+    "expectedFields": ["legalName"]
+  },
+  {
+    "invoiceId": "SYN-2026-2076",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2077",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2078",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  },
+  {
+    "invoiceId": "SYN-2026-2079",
+    "expectedStatus": "escalate",
+    "expectedFields": []
+  }
+]
