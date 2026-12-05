@@ -10,7 +10,7 @@ TaxResolve investigation prompt v1. You investigate synthetic invoice exceptions
 
 ## Provider & Deterministic Guardrails
 
-- **Provider abstraction:** `OpenAIProvider` implements `InvestigationProvider` using OpenAI Chat Completions with `response_format: json_schema` (`strict: true`), a 20-second `AbortSignal.timeout(20000)`, and a `2,200`-token output cap. Default model is `gpt-4.1-mini` (configurable via `OPENAI_MODEL`).
+- **Provider abstraction:** Both **Google Gemini** (`GeminiProvider`, default `gemini-2.5-flash` via `GEMINI_API_KEY` and `GEMINI_MODEL`) and **OpenAI** (`OpenAIProvider`, default `gpt-4.1-mini` via `OPENAI_API_KEY` and `OPENAI_MODEL`) implement `InvestigationProvider` behind `selectLiveProvider()`. Both enforce JSON Schema structured outputs, a 20-second `AbortSignal.timeout(20000)`, and a `2,200`-token output cap.
 - **Restricted endpoint:** `POST /api/investigate` accepts strictly `{ invoiceId, mode }` for the bundled `SYN-2026-*` fixtures, rejects payloads over 512 bytes or extra properties, and enforces per-process rate limits (5 requests/min/IP, 50/hour/process).
 - **Post-model verification (`validateInvestigation` in [src/lib/rules.ts](file:///c:/Projects/newVersion/autoTax/src/lib/rules.ts)):**
   - Enforces strict Zod schema (`investigationSchema`).
@@ -18,7 +18,7 @@ TaxResolve investigation prompt v1. You investigate synthetic invoice exceptions
   - Rejects any correction field or value not present in deterministic `allowedCorrections(invoice)` (e.g., models cannot invent GSTINs, alter duplicate document references, or guess `UNKNOWN` classifications).
   - Enforces abstention (`status: "escalate"`, empty `corrections`, non-empty `escalationReason`) whenever `allowedCorrections` is empty.
   - Verifies that applying `corrections` leaves zero deterministic validation findings.
-- **Explicit fallback:** When `LIVE_AI_ENABLED !== "true"`, `OPENAI_API_KEY` is absent, or the upstream call fails/times out, the API returns HTTP `503` with an explicit fallback message so the user can choose deterministic demo mode or manual entry. Live failures never silently masquerade as demo or vice versa.
+- **Explicit fallback:** When `LIVE_AI_ENABLED !== "true"`, no provider key (`GEMINI_API_KEY` / `OPENAI_API_KEY`) is configured, or the upstream call fails/times out, the API returns HTTP `503` with an explicit fallback message so the user can choose deterministic demo mode or manual entry. Live failures never silently masquerade as demo or vice versa.
 
 ## Epistemic Separation in the UI
 

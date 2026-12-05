@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { invoices } from "@/lib/fixtures";
 import { demoInvestigate } from "@/lib/rules";
-import { investigateLive } from "@/lib/ai";
+import { investigateLive, selectLiveProvider } from "@/lib/ai";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 const requestSchema = z
@@ -56,7 +56,9 @@ export async function POST(request: Request) {
       provider: "Deterministic examples",
       latencyMs: 0,
     });
-  if (process.env.LIVE_AI_ENABLED !== "true" || !process.env.OPENAI_API_KEY)
+  const provider =
+    process.env.LIVE_AI_ENABLED === "true" ? selectLiveProvider() : null;
+  if (!provider)
     return reply(
       {
         error:
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
   globalWindow.count++;
   windows.set(key, window);
   try {
-    return reply(await investigateLive(invoice));
+    return reply(await investigateLive(invoice, provider));
   } catch {
     return reply(
       {
