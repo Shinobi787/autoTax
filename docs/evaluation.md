@@ -1,37 +1,24 @@
 # Evaluation
 
-## Dataset and expected outcomes
+## Dataset & Operational Scenarios
 
-`src/data/evaluation.json` contains 32 labelled cases paired with immutable synthetic invoice fixtures. Four examples cover each of eight categories. Recipient discrepancies, numerical inconsistencies, and missing legal names have supported corrections; duplicates, uncertain classifications, conflicting masters, absent supporting evidence, and unclassified failures require escalation. The labels identify expected status and correction fields. Server-side semantic validation additionally checks exact source-backed values and revalidation success.
+[src/data/evaluation.json](file:///c:/Projects/newVersion/autoTax/src/data/evaluation.json) contains 32 labelled synthetic cases paired with [src/data/invoices.json](file:///c:/Projects/newVersion/autoTax/src/data/invoices.json) spanning all eight operational categories (4 cases per category):
 
-The generated dataset is intentionally small and regular. It is suitable for a reproducible demonstration, not an estimate of enterprise accuracy or unseen-case generalization.
+- **Safe draft correction candidates (`ready_for_review`):** Recipient GSTIN discrepancy (`gstin`), Invoice amount inconsistency (`totalPaise`), Missing required information (`legalName`).
+- **Mandatory escalation / abstention (`escalate`):** Duplicate document reference, Uncertain classification, Conflicting customer records, Insufficient evidence, Unclassified validation failure.
 
-## Recorded automated results
+## Automated Verification Scope
 
-Verified locally on 5 December 2026:
+The prototype distinguishes **automated deterministic fixture evaluation** (checking expected status, correction fields, source-backed values, and abstention rules across the 32 synthetic cases) from **expert-reviewed AI accuracy** (which remains `"Not measured"` until evaluated by tax specialists).
 
-| Check | Actual result |
-| --- | --- |
-| TypeScript | Passed, no diagnostics |
-| ESLint | Passed, no errors or warnings in project source |
-| Vitest | 61 tests passed across 2 files; final recorded run 1.06 seconds |
-| Labelled deterministic evaluation | 32/32 expected statuses and correction-field sets matched; exact proposed values also passed source validation |
-| Playwright Chromium | 13 tests passed against the production build; final recorded run 19.1 seconds |
-| Desktop viewports | Passed at 1280×720, 1440×900, 1920×1080 |
-| Mobile/tablet viewports | Passed at 390×844 and 768×1024, including no page-level horizontal overflow |
-| Next.js production build | Passed; static workspace and dynamic investigation endpoint generated |
-| Dependency audit | npm reported zero known vulnerabilities after upgrading Vitest |
-| Secret-pattern scan | Passed for the candidate public files; heuristic scan, not a guarantee |
-| Live AI / public deployment | Not verified; credentials absent and deployment deferred by user |
+Covered unit, API, and browser checks:
 
-No live provider evaluation or expert review has been performed. Screenshots in `docs/screenshots` were generated during actual browser tests. Analytics in those screenshots reflect automated QA interactions, not human task timing.
-
-## Covered failure cases
-
-Unit/API tests exercise malformed schemas, nonexistent evidence, unsupported correction values and fields, incorrect supporting sources, incomplete corrections, insufficient evidence, duplicate references, conflicting masters, arithmetic mismatch, required fields, absent verification, missing evidence review, duplicate approvals, failed revalidation, audit attribution, empty metric denominators, timeout propagation, unavailable provider, input size restrictions, arbitrary input rejection, and request limits.
-
-Browser tests cover the entire resolution journey, persistence after refresh, audit inspection, rejection, escalation, live-service failure with explicit demo fallback, failed revalidation followed by correction, manual investigation, reset, and desktop/tablet/mobile navigation. Screenshots are generated from actual production-build interactions.
+- **Deterministic rules & triage (`tests/domain.test.ts`):** 32 labelled evaluation cases, integer-paise arithmetic, duplicate detection, conflicting masters, schema/citation/abstention rejection, human approval gating, failed revalidation handling, priority factors, sorting, recommended next action, scenario insights, sensitive identifier blocking, research import validation/deduplication, isolated research metrics, and grounded theme extraction.
+- **Server API & fallback (`tests/api.test.ts`):** demo mode without credentials, arbitrary payload rejection, 512-byte body cap, unknown fixture ID rejection, explicit HTTP 503 fallback when live AI is disabled or fails, 20-second timeout propagation, hallucination rejection, and per-client rate limiting.
+- **End-to-end Chromium suite (`e2e/workflow.spec.ts`):** full resolution journey, persistence, audit timeline, rejection and escalation, live failure fallback, invalid edited draft recovery, manual workflow, demo reset, isolated counterbalanced research session with 5-point feedback and duplicate import rejection, abandoned task tracking, inbox views/filters/batch demo investigation (verifying no bulk approval), guided demo dismiss/replay, evidence request flow, and responsive layouts across `1280×720`, `1440×900`, `1920×1080`, `390×844`, and `768×1024`.
 
 ## Limitations
 
-Automated demo evaluation is not recommendation acceptance and is not expert-reviewed AI accuracy. Live model quality, regulatory correctness, production latency/cost, real user performance and statistically significant A/B effects remain unmeasured. Provider failure tests use mocks. Browser validation currently targets Chromium; other browser engines and assistive technologies require further testing. Local state is not tamper-proof.
+- Live OpenAI API calls have not been verified against real credentials in this local build environment; live provider failure and hallucination handling are tested with mocks.
+- Local `localStorage` persistence and audit trails are browser-scoped and editable, not tamper-proof enterprise compliance records.
+- Small-sample usability sessions are descriptive formative checks, not statistically significant randomized controlled trials.
