@@ -1,0 +1,313 @@
+import { test, expect, type Page } from "@playwright/test";
+import fs from "node:fs";
+import fixtureData from "../src/data/invoices.json" with { type: "json" };
+async function open(page: Page, id = "SYN-2026-2048") {
+  await page.goto(`/#investigation/${id}`);
+  await expect(
+    page.getByRole("heading", { name: id, exact: true }),
+  ).toBeVisible();
+}
+async function investigate(page: Page) {
+  await page.getByRole("button", { name: "Investigate exception" }).click();
+  await expect(
+    page.getByRole("button", { name: "Review correction", exact: true }),
+  ).toBeVisible();
+}
+async function evidence(page: Page, id: string) {
+  await page.getByRole("button", { name: id, exact: true }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+}
+test("complete resolution journey, persistence, audit and screenshots", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await open(page);
+  await investigate(page);
+  await evidence(page, "E01");
+  await evidence(page, "E02");
+  fs.mkdirSync("docs/screenshots", { recursive: true });
+  await page.screenshot({
+    path: "docs/screenshots/slide-4-investigation.png",
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Review correction", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Approve & revalidate draft" }),
+  ).toBeDisabled();
+  await page
+    .getByLabel("Reviewer comments")
+    .fill("Verified recipient identifier against E02.");
+  await page.getByLabel("I have opened").check();
+  await page
+    .getByRole("button", { name: "Approve & revalidate draft" })
+    .click();
+  await expect(
+    page.getByText("Exception resolved · simulated validation passed."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "View audit history" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Human approval recorded", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Exception resolved", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.reload();
+  await expect(
+    page.getByText("Exception resolved · simulated validation passed."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Resolution analytics", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Run fixture evaluation" }).click();
+  await expect(
+    page.getByText("32 / 32 expected outcomes matched"),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "docs/screenshots/slide-5-analytics.png",
+    fullPage: true,
+  });
+  expect(errors).toEqual([]);
+});
+test("rejects a recommendation and escalates uncertain evidence", async ({
+  page,
+}) => {
+  await open(page);
+  await investigate(page);
+  await page
+    .getByRole("button", { name: "Reject recommendation", exact: true })
+    .click();
+  await expect(
+    page.getByText(
+      "Recommendation rejected. The original record is unchanged.",
+    ),
+  ).toBeVisible();
+  await open(page, "SYN-2026-2054");
+  await page.getByRole("button", { name: "Investigate exception" }).click();
+  await expect(
+    page.getByText("Needs escalation", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Review correction", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Escalate", exact: true }).click();
+  await expect(
+    page.getByText("Exception escalated for specialist review."),
+  ).toBeVisible();
+});
+test("live service failure offers demo and manual fallback", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByLabel("Investigation mode").selectOption("live");
+  await page.route("**/api/investigate", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: "Live AI unavailable. Choose demo mode or continue manually.",
+      }),
+    }),
+  );
+  await page.getByRole("button", { name: "Investigate exception" }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Live AI unavailable" }),
+  ).toBeVisible();
+  await page.unroute("**/api/investigate");
+  await page.getByLabel("Investigation mode").selectOption("demo");
+  await investigate(page);
+});
+test("failed validation stays open and can be corrected", async ({ page }) => {
+  await open(page);
+  await investigate(page);
+  await evidence(page, "E01");
+  await evidence(page, "E02");
+  await page
+    .getByRole("button", { name: "Review correction", exact: true })
+    .click();
+  await page.getByLabel("Corrected Recipient GSTIN").fill("bad");
+  await page
+    .getByLabel("Reviewer comments")
+    .fill("Testing an invalid edited value");
+  await page.getByLabel("I have opened").check();
+  await page
+    .getByRole("button", { name: "Approve & revalidate draft" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Simulated validation failed" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Exception resolved · simulated validation passed."),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Edit correction", exact: true })
+    .click();
+  await page.getByLabel("Corrected Recipient GSTIN").fill("27SYNTH1000X1ZA");
+  await page.getByLabel("I have opened").check();
+  await page
+    .getByRole("button", { name: "Approve & revalidate draft" })
+    .click();
+  await expect(
+    page.getByText("Exception resolved · simulated validation passed."),
+  ).toBeVisible();
+});
+test("manual workflow can produce an approved draft", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Continue manually" }).click();
+  await evidence(page, "E01");
+  await page.getByRole("tab", { name: "Customer master" }).click();
+  await evidence(page, "E02");
+  await page
+    .getByLabel("Proposed value", { exact: true })
+    .fill("27SYNTH1000X1ZA");
+  await page.getByRole("button", { name: "Save manual proposal" }).click();
+  await page
+    .getByRole("button", { name: "Review correction", exact: true })
+    .click();
+  await page.getByLabel("Reviewer comments").fill("Manually verified master.");
+  await page.getByLabel("I have opened").check();
+  await page
+    .getByRole("button", { name: "Approve & revalidate draft" })
+    .click();
+  await expect(
+    page.getByText("Exception resolved · simulated validation passed."),
+  ).toBeVisible();
+});
+test("demo reset removes local activity", async ({ page }) => {
+  await open(page);
+  await investigate(page);
+  await page.getByRole("button", { name: "Reset demo" }).click();
+  await page.getByRole("button", { name: "Reset local session" }).click();
+  await expect(page.getByText("Demo session reset.")).toBeVisible();
+  const s = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("taxresolve.session.v1")!),
+  );
+  expect(s.cases).toEqual({});
+});
+test("counterbalanced user tasks record correctness and export feedback", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "User testing", exact: true }).click();
+  const variants: string[] = [];
+  for (let n = 0; n < 2; n++) {
+    await page.getByRole("button", { name: "Start next task" }).click();
+    const active = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("taxresolve.session.v1")!).trials.at(-1),
+    );
+    variants.push(active.variant);
+    if (active.variant === "A") {
+      await expect(
+        page.getByRole("button", { name: "Investigate exception" }),
+      ).toBeDisabled();
+      await page.getByRole("button", { name: "Continue manually" }).click();
+      await evidence(page, "E01");
+      await page.getByRole("tab", { name: "Customer master" }).click();
+      await evidence(page, "E02");
+      const expected = fixtureData.find((i) => i.id === active.invoiceId)!
+        .masters[0].values.gstin;
+      await page.getByLabel("Proposed value", { exact: true }).fill(expected);
+      await page.getByRole("button", { name: "Save manual proposal" }).click();
+    } else {
+      await investigate(page);
+      await evidence(page, "E01");
+      await evidence(page, "E02");
+    }
+    await page
+      .getByRole("button", { name: "Review correction", exact: true })
+      .click();
+    await page
+      .getByLabel("Reviewer comments")
+      .fill("Verified against the synthetic customer record.");
+    await page.getByLabel("I have opened").check();
+    await page
+      .getByRole("button", { name: "Approve & revalidate draft" })
+      .click();
+    await expect(
+      page.getByText("Exception resolved · simulated validation passed."),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "User testing", exact: true })
+      .click();
+  }
+  expect(variants[0]).not.toBe(variants[1]);
+  await page.getByLabel("Was the issue understandable?").selectOption("Yes");
+  await page
+    .getByLabel("What was difficult?")
+    .fill("No difficulty in this automated walkthrough.");
+  await page.getByRole("button", { name: "Save feedback" }).click();
+  await expect(page.getByText("Feedback saved locally.")).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export anonymous summary" }).click();
+  const download = await downloadPromise;
+  const content = JSON.parse(fs.readFileSync((await download.path())!, "utf8"));
+  expect(content.trials).toHaveLength(2);
+  expect(
+    content.trials.every(
+      (t: { correct: boolean; actions: number; completedAt: string }) =>
+        t.correct && t.actions > 0 && t.completedAt,
+    ),
+  ).toBe(true);
+  expect(content.trials[1].feedback["Was the issue understandable?"]).toBe(
+    "Yes",
+  );
+});
+test("inbox search filters and CSV export work", async ({ page }) => {
+  await page.goto("/#inbox/SYN-2026-2048");
+  await page.getByLabel("Search invoices").fill("SYN-2026-2050");
+  await expect(
+    page.getByRole("button", { name: "Investigate", exact: true }),
+  ).toHaveCount(1);
+  await page
+    .getByLabel("Category", { exact: true })
+    .selectOption("Recipient GSTIN discrepancy");
+  await expect(
+    page.getByText("No exceptions match these filters."),
+  ).toBeVisible();
+  await page.getByLabel("Category", { exact: true }).selectOption("All");
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  const download = await downloaded;
+  const csv = fs.readFileSync((await download.path())!, "utf8");
+  expect(csv).toContain("SYN-2026-2050");
+  expect(csv).not.toContain("SYN-2026-2048");
+});
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+])
+  test(`responsive layout ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "E-invoice exceptions", exact: true }),
+    ).toBeVisible();
+    if (viewport.width < 760)
+      await page.getByRole("button", { name: "Toggle navigation" }).click();
+    await page
+      .getByRole("button", { name: "Exception inbox", exact: false })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Exception inbox", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Investigate", exact: true })
+      .first()
+      .click();
+    await investigate(page);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  });
