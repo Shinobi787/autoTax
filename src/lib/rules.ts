@@ -141,7 +141,9 @@ export function scenarioInsights(invoice: Invoice, values: Values = invoice.subm
     BigInt(invoice.taxablePaise) +
     BigInt(invoice.cgstPaise) +
     BigInt(invoice.sgstPaise);
-  if (BigInt(values.totalPaise || "0") === expectedTotal) {
+  if (!/^\d{1,14}$/.test(values.totalPaise)) {
+    verifiedFacts.push("The submitted total is not a valid whole-paise amount.");
+  } else if (BigInt(values.totalPaise) === expectedTotal) {
     verifiedFacts.push(
       `Integer-paise check passed: taxable + CGST + SGST equals ${expectedTotal.toString()} paise.`,
     );

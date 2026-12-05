@@ -42,6 +42,10 @@ test("complete resolution journey, persistence, audit and screenshots", async ({
     .getByLabel("Reviewer comments")
     .fill("Verified recipient identifier against E02.");
   await page.getByLabel("I have opened").check();
+  await page.screenshot({
+    path: "docs/screenshots/slide-3-review.png",
+    fullPage: true,
+  });
   await page
     .getByRole("button", { name: "Approve & revalidate draft" })
     .click();
@@ -154,6 +158,20 @@ test("failed validation stays open and can be corrected", async ({ page }) => {
   await expect(
     page.getByText("Exception resolved · simulated validation passed."),
   ).toBeVisible();
+});
+test("malformed invoice total fails revalidation without crashing or losing the draft", async ({ page }) => {
+  await open(page, "SYN-2026-2050");
+  await investigate(page);
+  await evidence(page, "E01");
+  await page.getByRole("button", { name: "Review correction", exact: true }).click();
+  await page.getByLabel(/Corrected Invoice total/).fill("12.50");
+  await page.getByLabel("Reviewer comments").fill("Test malformed paise input.");
+  await page.getByLabel("I have opened").check();
+  await page.getByRole("button", { name: "Approve & revalidate draft" }).click();
+  await expect(page.getByRole("heading", { name: "Simulated validation failed" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Simulated validation failed" })).toBeVisible();
+  await expect(page.getByText("Exception resolved · simulated validation passed.")).toHaveCount(0);
 });
 test("manual workflow can produce an approved draft", async ({ page }) => {
   await open(page);
