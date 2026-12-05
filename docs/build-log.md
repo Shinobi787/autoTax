@@ -20,5 +20,12 @@
 
 ## Key Trade-offs
 
+### GitHub/Vercel installation repair
+
+- Reconciled divergent local and remote histories with a merge after verifying their source trees were identical. Preserved the Gemini integration and both histories; no force push.
+- Diagnosed the failed GitHub Actions install from its actual job log: `npm ci` rejected missing bundled `@emnapi` dependency entries in `package-lock.json`.
+- Regenerated the lockfile in an isolated directory with npm 10.9.4. Existing package versions were preserved. The npm 10 Linux-targeted clean-install dry run passed.
+- Excluded temporary repair directories from lint/type checking and Vercel uploads. Temporary caches and private source references remain Git-ignored.
+
 - Browser `localStorage` + portable validated JSON exports allow multi-participant research aggregation without requiring database infrastructure, while enterprise authentication, RBAC, and immutable audit storage remain documented prerequisites for a live-data pilot.
 - Conservative deterministic `allowedCorrections` prevent hallucinated invoice edits or blind duplicate/classification guesses, prioritizing safety and abstention over automation coverage.
