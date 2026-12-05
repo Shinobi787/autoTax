@@ -3,6 +3,7 @@
 Desktop screenshots captured at `1440×900` against the production Next.js server (`npm run build` + `next start`):
 
 - `slide-1-overview.png`: actionable operations overview with KPIs, recommended next action, operational shortcuts, prioritized exception worklist, and category distribution.
+- `about-prototype.png`: About this prototype modal showing the Masters India circular `mi` logo, disclosure, architecture, and pilot prerequisites.
 - `slide-2-inbox.png`: prioritized exception inbox with filtered view tabs, search/sort/priority/evidence filters, batch selection controls, and compact icon-assisted actions.
 - `slide-4-investigation.png`: evidence comparison and deterministic findings workspace before human review.
 - `investigation-evidence-drawer.png`: investigation workspace with the non-blocking right-side Evidence Drawer open (`E02`).

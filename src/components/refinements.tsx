@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { ArrowRight, CheckCircle2, Eye, HelpCircle, X } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -207,9 +208,22 @@ export function GuideSteps({
 export function AboutPrototype() {
   return (
     <div className="about-content">
+      <div className="about-brand">
+        <Image
+          src="/masters-india-mark.png"
+          alt="Masters India circular logo"
+          width={36}
+          height={36}
+          className="brand-logo"
+        />
+        <div>
+          <strong>autoTax — Exception Resolution</strong>
+          <small>Proposed feature extension concept for Masters India</small>
+        </div>
+      </div>
       <div className="banner">
-        Independent concept prototype for Masters India · Synthetic data. Not an
-        official Masters India product.
+        Independent product concept for Masters India · Synthetic data. Not an
+        official, endorsed, or released Masters India product.
       </div>
       <h3>Problem hypothesis</h3>
       <p>

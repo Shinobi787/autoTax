@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -1210,9 +1211,14 @@ export default function Workspace() {
       </a>
       <aside className={`sidebar ${menu ? "open" : ""}`}>
         <div className="brand">
-          <span className="brand-mark">
-            <FileCheck2 size={20} strokeWidth={1.85} />
-          </span>
+          <Image
+            src="/masters-india-mark.png"
+            alt="Masters India circular logo"
+            width={34}
+            height={34}
+            className="brand-logo"
+            priority
+          />
           <div>
             <strong>autoTax</strong>
             <small>Exception Resolution</small>
@@ -1253,7 +1259,9 @@ export default function Workspace() {
           <ShieldCheck size={18} strokeWidth={1.85} />
           <p>
             Human decisions. Traceable actions.
-            <small>Independent concept prototype · Synthetic data</small>
+            <small>
+              Independent product concept for Masters India · Synthetic data.
+            </small>
           </p>
         </div>
       </aside>

@@ -265,6 +265,12 @@ small,
   line-height: 16px;
   color: var(--muted);
 }
+.brand-logo {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
 .brand-mark {
   background: var(--nav-active-bg);
   color: var(--brand-primary);
@@ -1449,6 +1455,25 @@ details p {
 .about-trigger {
   font-size: 12px;
 }
+.about-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.about-brand strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.about-brand small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
 .about-content h3 {
   margin-top: 14px;
   margin-bottom: 4px;
@@ -1761,8 +1786,7 @@ pre {
   .comparison th {
     padding: 9px 8px;
   }
-  .organization .muted,
-  .proto-chip {
+  .organization .muted {
     display: none;
   }
   .stat {
